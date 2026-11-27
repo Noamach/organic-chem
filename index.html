@@ -73,6 +73,13 @@
       </details>
     </section>
 
+    <section id="studySection" class="bg-slate-800/60 border border-slate-700/60 rounded-xl p-4">
+      <details ontoggle="if (this.open) studyOpen()">
+        <summary class="cursor-pointer text-sm font-semibold text-slate-200">Study tools <span class="text-[11px] font-normal text-slate-400">&ndash; practice questions and a Teacher with high-yield topics</span></summary>
+        <div id="studyBody" class="mt-3"></div>
+      </details>
+    </section>
+
     <div id="errorMessage" class="hidden bg-rose-950/40 border border-rose-500/40 text-rose-300 p-4 rounded-xl text-sm"></div>
 
     <div id="isomerPicker" class="hidden bg-slate-800/60 border border-slate-700/60 rounded-xl p-4">
@@ -467,7 +474,11 @@
       ['cis-1,2-Dimethylcyclohexane','(1R,2S)-1,2-dimethylcyclohexane','CC1CCCCC1C',null,'z-1,2-dimethylcyclohexane','(z)-1,2-dimethylcyclohexane','1,2-dimethylcyclohexane'],['trans-1,2-Dimethylcyclohexane','(1R,2R)-1,2-dimethylcyclohexane','CC1CCCCC1C',null,'e-1,2-dimethylcyclohexane','(e)-1,2-dimethylcyclohexane','1,2-dimethylcyclohexane'],
       ['cis-1,3-Dimethylcyclohexane','(1R,3S)-1,3-dimethylcyclohexane','CC1CCCC(C)C1',null,'z-1,3-dimethylcyclohexane','(z)-1,3-dimethylcyclohexane','1,3-dimethylcyclohexane'],['trans-1,3-Dimethylcyclohexane','(1R,3R)-1,3-dimethylcyclohexane','CC1CCCC(C)C1',null,'e-1,3-dimethylcyclohexane','(e)-1,3-dimethylcyclohexane','1,3-dimethylcyclohexane'],
       ['cis-1,4-Dimethylcyclohexane','(1s,4s)-1,4-dimethylcyclohexane','CC1CCC(C)CC1',null,'z-1,4-dimethylcyclohexane','(z)-1,4-dimethylcyclohexane','1,4-dimethylcyclohexane'],['trans-1,4-Dimethylcyclohexane','(1r,4r)-1,4-dimethylcyclohexane','CC1CCC(C)CC1',null,'e-1,4-dimethylcyclohexane','(e)-1,4-dimethylcyclohexane','1,4-dimethylcyclohexane'],
-      ['1,1-Dimethylcyclohexane','1,1-dimethylcyclohexane','CC1(C)CCCCC1',null]
+      ['1,1-Dimethylcyclohexane','1,1-dimethylcyclohexane','CC1(C)CCCCC1',null],
+      ['3,3-Dimethyl-1-butene','3,3-dimethylbut-1-ene','C=CC(C)(C)C',null,'neohexene'],['3-Methyl-2-butanol','3-methylbutan-2-ol','CC(O)C(C)C',null],['3,3-Dimethyl-2-butanol','3,3-dimethylbutan-2-ol','CC(O)C(C)(C)C',null,'pinacolyl alcohol'],['2-Bromo-3-methylbutane','2-bromo-3-methylbutane','CC(Br)C(C)C',null],['2-Chloro-3-methylbutane','2-chloro-3-methylbutane','CC(Cl)C(C)C',null],['Neopentyl alcohol','2,2-dimethylpropan-1-ol','CC(C)(C)CO',null],
+      ['4-Bromobutan-1-ol','4-bromobutan-1-ol','OCCCCBr',null],['Benzoyl chloride','benzoyl chloride','O=C(Cl)c1ccccc1',null],['3-Methyl-3-pentanol','3-methylpentan-3-ol','CCC(C)(O)CC',null],['1-Phenylethanol','1-phenylethanol','CC(O)c1ccccc1',null],['2,3,4-Trimethylhex-3-ene','2,3,4-trimethylhex-3-ene','CCC(C)=C(C)C(C)C',null,'3,4,5-trimethylhex-3-ene'],
+      ['2-Hexyne','hex-2-yne','CC#CCCC',null],['4-Octyne','oct-4-yne','CCCC#CCCC',null],['1-Octyne','oct-1-yne','C#CCCCCCC',null],['3-Methyl-1-butyne','3-methylbut-1-yne','C#CC(C)C',null],['4-Methyl-2-pentyne','4-methylpent-2-yne','CC#CC(C)C',null],
+      ['1,2-Dibromoethane','1,2-dibromoethane','BrCCBr','BrCH2CH2Br','ethylene dibromide'],['1,2-Dibromopropane','1,2-dibromopropane','CC(Br)CBr',null],['2,3-Dibromobutane','2,3-dibromobutane','CC(Br)C(C)Br',null],['2,2-Dibromopropane','2,2-dibromopropane','CC(Br)(Br)C',null],['1,1-Dichloroethane','1,1-dichloroethane','CC(Cl)Cl',null]
     ].map(([name, iupac, smiles, cond, ...alias]) => ({ name, iupac, smiles, cond, alias: [name.toLowerCase(), iupac.toLowerCase(), ...alias.map(a => a.toLowerCase())] }));
     LIB.forEach(e => { e.formula = hillFormula(parseSMILES(e.smiles)); const st = /^(cis|trans)-/i.exec(e.name); if (st) e.stereo = st[1].toLowerCase(); });
 
@@ -517,10 +528,11 @@
       const cand = []; m.atoms.forEach((a, i) => { if (sp3H(m, adj, i)) cand.push([i, cScore(m, adj, i), isAllylic(m, adj, i)]); });
       cand.sort((p, q) => q[1] - p[1]);
       const pick = list => { const b = list[0], w = list[list.length - 1]; return [sub(m, [[b[0], X, 1]]), w[1] < b[1] ? sub(m, [[w[0], X, 1]]) : null]; };
-      if (cand.length && !hasPi) {
-        const [mj, mn] = pick(cand);
-        add('Radical bromination', 'Br2, h\u03bd (or heat)', 'Most substituted C\u2013H (3\u00b0 > 2\u00b0 > 1\u00b0)', 'Racemic if a stereocentre forms', 'Free-radical chain', mj, mn, 'HBr (one HBr per substitution)', ['Br\u2022 is very selective (3\u00b0:2\u00b0:1\u00b0 \u2248 1600:82:1), so one product dominates. Cl2/h\u03bd is far less selective (\u2248 5:4:1) and gives mixtures.']);
-      }
+      if (!hasPi) [['Br', 'bromination', 'Br2', 'Br\u2022 is very selective, so one product dominates.'], ['Cl', 'chlorination', 'Cl2', 'Cl\u2022 is much less selective and gives mixtures; excess Cl2 also polychlorinates.']].forEach(([X2, nm, reag, why]) => {
+        const rr = radHalogen(m, X2); if (!rr) return;
+        add('Radical ' + nm, reag + ', h\u03bd (or heat)', 'Replaces an sp\u00b3 C\u2013H (weakest bond / most stable radical favoured)', 'Racemic if a stereocentre forms', 'Free-radical chain', rr.major, rr.minor, 'H' + X2 + ' (one per substitution)', [why, rr.note]);
+        R[R.length - 1].stepImgs = { 1: rr.radical };
+      });
       const al = cand.filter(c => c[2]);
       if (al.length) {
         const [mj, mn] = pick(al);
@@ -551,6 +563,7 @@
         const [mj, mn] = pick(q);
         add('\u03b1-Bromination of a ketone / aldehyde', 'Br2, H+ (AcOH)', 'More substituted \u03b1-carbon', 'Racemic if a stereocentre forms', 'Enol intermediate', mj, mn, 'HBr', ['Under acid the more substituted enol forms, so the more substituted \u03b1-C is brominated (mono-substitution). Under base, polybromination occurs.']);
       });
+      R.forEach(r => { if (/^Radical |^Allylic/.test(r.name)) r.tags.push('radical'); });
       return R;
     }
 
@@ -568,6 +581,7 @@
       const BY = { 'Halohydrin formation': 'HBr (from Br2 + H2O)', 'Oxymercuration\u2013demercuration': 'Hg(0) metal and acetate (AcOH / NaOAc)', 'Hydroboration\u2013oxidation': 'Borate salts / B(OH)3 (from the trialkylborate)' };
       R.forEach(r => {
         r.tie = tie; r.by = BY[r.name] || ''; const mn = MIN[r.name];
+        if (r.name === 'HBr + peroxides' && alkene) { const pr = product(m, k, 1, [[lk, X, 1]]); pr.atoms[mk].h = Math.max(0, pr.atoms[mk].h - 1); pr.atoms[mk].rad = true; pr.atoms[mk].br = true; r.stepImgs = { 1: pr }; r.tags = [...r.tags, 'radical']; }
         r.minor = !tie && mn ? product(m, k, mn[0], mn[1]) : null;
         if (rr && (r.name === 'Hydrohalogenation' || r.name === 'Acid-catalysed hydration')) r.notes += ' Expected major: the rearranged product (via the more stable tertiary cation); the unrearranged Markovnikov product is minor.';
       });
@@ -659,7 +673,7 @@
         p.atoms.push({ el, arom: false, h: 0, charge: (ex && ex.charge) || 0, br: !!(ex && ex.br) });
         p.bonds.push({ a: i, b: p.atoms.length - 1, o: ord }); touch.add(i); if (!(ex && ex.br)) touch.add(p.atoms.length - 1);
       });
-      let drop = o.drop; if (o.keep) { const kp = new Set(o.keep); drop = p.atoms.map((a, i) => i).filter(i => !kp.has(i)); }
+      let drop = o.drop; if (o.keep) { const kp = new Set(o.keep); for (let q = m.atoms.length; q < p.atoms.length; q++) kp.add(q); drop = p.atoms.map((a, i) => i).filter(i => !kp.has(i)); }
       return finishMol(p, touch, drop);
     }
     function aldolProduct(m, c, od, al, dehy) {
@@ -719,7 +733,8 @@
         const sO = subs.find(n => el(n.j) === 'O'), sN = subs.find(n => el(n.j) === 'N'), sX = subs.find(n => HAL.includes(el(n.j)));
         if (!sO && !sN && !sX) {
           add(['redox', 'carbonyl'], 'Hydride reduction', 'NaBH4, MeOH (or LiAlH4, then H3O+)', 'Aldehyde \u2192 1\u00b0 alcohol; ketone \u2192 2\u00b0 alcohol', 'Racemic if a stereocentre forms', 'Nucleophilic addition of H\u207b', Pd(kCO, 1, []), null, 'Borate (NaBH4) or aluminium salts (LiAlH4)', ['NaBH4 is milder and works in alcohols/water; LiAlH4 needs dry ether and a separate acid work-up.']);
-          add(['carbonyl'], 'Grignard addition', '1) CH3MgBr, dry ether  2) H3O+', 'HCHO \u2192 1\u00b0, aldehyde \u2192 2\u00b0, ketone \u2192 3\u00b0 alcohol', 'Racemic if a stereocentre forms', 'Nucleophilic addition of R\u207b', Pd(kCO, 1, [[c, 'C', 1]]), null, 'Mg(OH)Br', ['R = CH3 is drawn; any R\u2013MgX works. Incompatible with acidic O\u2013H / N\u2013H groups and water.']);
+          add(['redox'], 'Catalytic hydrogenation of a C=O', 'H2, Ni or Pt (heat, pressure)', 'Aldehyde \u2192 1\u00b0 alcohol; ketone \u2192 2\u00b0 alcohol', 'Racemic if a stereocentre forms', 'Surface-catalysed', Pd(kCO, 1, []), null, 'none', ['Same product as NaBH\u2084 reduction, but any C=C in the molecule is hydrogenated first.']);
+          add(['carbonyl', 'grignard'], 'Grignard addition', '1) CH3MgBr, dry ether  2) H3O+', 'HCHO \u2192 1\u00b0, aldehyde \u2192 2\u00b0, ketone \u2192 3\u00b0 alcohol', 'Racemic if a stereocentre forms', 'Nucleophilic addition of R\u207b', Pd(kCO, 1, [[c, 'C', 1]]), null, 'Mg(OH)Br', ['R = CH3 is drawn; any R\u2013MgX works. Incompatible with acidic O\u2013H / N\u2013H groups and water.']);
           const al = subs.find(n => sp3(n.j) && A[n.j].h > 0);
           if (al) {
             add(['carbonyl'], 'Aldol addition (self)', 'cat. NaOH, H2O, 0\u20135 \u00b0C', '\u03b2-hydroxy carbonyl', 'Racemic if a stereocentre forms', 'Enolate attacks a second carbonyl', aldolProduct(m, c, od, al.j, false), null, 'none (base is catalytic)', ['The \u03b1-H is removed to form an enolate, which adds to the C=O of a second molecule. Ketone aldols are less favourable than aldehyde aldols.']);
@@ -735,7 +750,7 @@
             const alc = Pd(-1, 0, [], { keep: sd });
             add(['carbonyl'], 'Ester hydrolysis (saponification)', 'NaOH, H2O, heat; then H3O+', 'Ester \u2192 acid + alcohol', 'None', 'Nucleophilic acyl substitution', Pd(-1, 0, [[c, 'O', 1]], { drop: sd }), null, 'Under NaOH the acid is first formed as its carboxylate; acidify at the end. Acid-catalysed hydrolysis is reversible.', ['Base-promoted hydrolysis is irreversible because the carboxylate is deprotonated.'], alc);
             add(['redox', 'carbonyl'], 'Ester reduction', '1) LiAlH4, dry ether  2) H3O+', 'Ester \u2192 two alcohols', 'None', 'Hydride addition (twice)', Pd(kCO, 1, [], { drop: sd }), null, 'Aluminium salts', ['NaBH4 does not reduce esters.'], alc);
-            add(['carbonyl'], 'Grignard with an ester', '1) 2 CH3MgBr, dry ether  2) H3O+', 'Ester \u2192 3\u00b0 alcohol (two R groups added)', 'None', 'Addition, elimination, addition', Pd(kCO, 1, [[c, 'C', 1], [c, 'C', 1]], { drop: sd }), null, 'Mg(OH)Br', ['The ketone intermediate is more reactive than the ester, so two equivalents add.'], alc);
+            add(['carbonyl', 'grignard'], 'Grignard with an ester', '1) 2 CH3MgBr, dry ether  2) H3O+', 'Ester \u2192 3\u00b0 alcohol (two R groups added)', 'None', 'Addition, elimination, addition', Pd(kCO, 1, [[c, 'C', 1], [c, 'C', 1]], { drop: sd }), null, 'Mg(OH)Br', ['The ketone intermediate is more reactive than the ester, so two equivalents add.'], alc);
           }
         } else if (sN) {
           add(['redox', 'carbonyl'], 'Amide reduction', '1) LiAlH4, dry ether  2) H2O', 'Amide \u2192 amine (C=O becomes CH2)', 'None', 'Hydride addition, loss of O', Pd(-1, 0, [], { drop: [od] }), null, 'Aluminium salts', ['Unlike other carbonyls, the oxygen is removed completely.']);
@@ -754,9 +769,104 @@
           add(['redox'], 'Dissolving-metal reduction (trans)', 'Na, NH3 (l)', 'Alkyne \u2192 trans-alkene', 'Anti addition', 'Radical anion intermediates', Pd(pb.k, 2, []), null, 'NaNH2 (from the sodium)', ['Gives the (E)-alkene.']);
         }
       }
+      // --- aromatic ring hydrogenation, nitro / nitrile reduction, polymerisation, oxidations of C=C, acetylide alkylation
+      const nitro = A.findIndex((a, i) => a.el === 'N' && a.charge === 1 && adj[i].length === 3 && adj[i].filter(n => A[n.j].el === 'O').length === 2);
+      if (nitro >= 0) {
+        const os = adj[nitro].filter(n => A[n.j].el === 'O').map(n => n.j), p = Pd(-1, 0, [], { drop: os }); p.atoms[nitro - os.filter(x => x < nitro).length].charge = 0;
+        add(['redox'], 'Nitro reduction', 'H2, Pd/C (or Sn, HCl; or Fe, HCl)', 'Ar\u2013NO\u2082 \u2192 Ar\u2013NH\u2082', 'None', 'Stepwise reduction on the catalyst', p, null, 'H2O (2 equiv)', ['The usual way to make anilines: nitrate the ring, then reduce. Intermediates: nitroso, then hydroxylamine, then amine.']);
+      }
+      const nit = m.bonds.findIndex(b => b.o === 3 && ((A[b.a].el === 'C' && A[b.b].el === 'N') || (A[b.b].el === 'C' && A[b.a].el === 'N')));
+      if (nit >= 0) add(['redox'], 'Nitrile reduction', 'H2, Ni (or 1) LiAlH4  2) H2O)', 'R\u2013C\u2261N \u2192 R\u2013CH\u2082\u2013NH\u2082', 'None', 'Hydride (or surface H) added twice', Pd(nit, 1, []), null, 'aluminium salts (LiAlH4) / none (H2, Ni)', ['Gives a primary amine with one more carbon than the alkyl halide the nitrile came from (SN2 with CN\u207b, then reduce).']);
+      const pb3 = piBonds(m)[0];
+      if (pb3 && pb3.o === 2) {
+        const ea = pb3.a, eb = pb3.b, sa2 = side(ea, eb), sb2 = side(eb, ea);
+        const ep = (() => { const p = { atoms: A.map(x => ({ ...x })), bonds: m.bonds.map(b => ({ ...b })) }; p.bonds[pb3.k].o = 1; p.atoms.push({ el: 'O', arom: false, h: 0, charge: 0, br: false }); const o = p.atoms.length - 1; p.bonds.push({ a: ea, b: o, o: 1 }, { a: eb, b: o, o: 1 }); return finishMol(p, new Set([ea, eb, o]), []); })();
+        add(['redox'], 'Epoxidation', 'mCPBA, CH2Cl2', 'Epoxide (oxirane)', 'Syn addition: alkene geometry is kept', 'Concerted "butterfly" transition state', ep, null, 'm-chlorobenzoic acid', ['Electron-rich (more substituted) alkenes react fastest. No carbocation, so no rearrangement.']);
+        add(['redox'], 'syn-Dihydroxylation', '1) OsO4  2) NaHSO3, H2O (or cold, basic KMnO4)', 'Vicinal diol', 'Syn addition of two OH', 'Cyclic osmate ester', Pd(pb3.k, 1, [[ea, 'O', 1], [eb, 'O', 1]]), null, 'reduced osmium species (Os(VI)) removed in the work-up', ['Both OH groups add to the same face. OsO4 is toxic and costly, so it is often used catalytically with NMO.']);
+        add(['redox'], 'anti-Dihydroxylation', '1) mCPBA  2) H3O+, H2O', 'Vicinal diol', 'Anti addition of two OH', 'Epoxide, then backside opening', Pd(pb3.k, 1, [[ea, 'O', 1], [eb, 'O', 1]]), null, 'm-chlorobenzoic acid (step 1)', ['Same constitution as syn-dihydroxylation but the OH groups end up on opposite faces.']);
+      }
+      // --- Grignard / organometallic reagents
+      { const gt = ['carbonyl', 'grignard'];
+        const acx = A.findIndex((a, i) => a.el === 'C' && adj[i].some(n => n.o === 2 && el(n.j) === 'O') && adj[i].some(n => HAL.includes(el(n.j))));
+        if (acx >= 0) {
+          const hxg = adj[acx].find(n => HAL.includes(el(n.j))).j, odg = adj[acx].find(n => n.o === 2 && el(n.j) === 'O').j;
+          add(gt, 'Grignard with an acyl chloride', '1) 2 CH3MgBr, dry ether  2) H3O+', '3\u00b0 alcohol (two R groups added)', 'None', 'Addition, elimination, addition', Pd(bi(acx, odg), 1, [[acx, 'C', 1], [acx, 'C', 1]], { drop: [hxg] }), null, 'Mg(OH)Br and MgBrCl', ['The ketone formed after the first addition is more reactive than the acyl chloride, so a second Grignard adds at once. Use a Gilman reagent to stop at the ketone.']);
+          add(gt, 'Gilman reagent with an acyl chloride', '(CH3)2CuLi, ether, \u221278 \u00b0C', 'Ketone (stops after one addition)', 'None', 'Addition, elimination', Pd(-1, 0, [], { sets: [[hxg, 'C']] }), null, 'CH3Cu and LiCl', ['Lithium dialkylcuprates are much less reactive than Grignard reagents: they react with acyl chlorides but not with the ketone product.']);
+        }
+        if (nit >= 0) { const b = m.bonds[nit], cI = el(b.a) === 'C' ? b.a : b.b, nI = cI === b.a ? b.b : b.a; add(gt, 'Grignard with a nitrile (ketone synthesis)', '1) CH3MgBr, ether  2) H3O+, heat', 'Ketone (one R group added)', 'None', 'Addition to C\u2261N, then imine hydrolysis', Pd(nit, 2, [[cI, 'C', 1]], { sets: [[nI, 'O']] }), null, 'NH4+ (from hydrolysis of the imine)', ['The Grignard adds once to give a stable imine anion (no second addition), which water hydrolyses to the ketone.']); }
+        const rgE = ringOf(m);
+        if (rgE && rgE.length === 3 && rgE.some(i => el(i) === 'O')) {
+          const oE = rgE.find(i => el(i) === 'O'), cs = rgE.filter(i => i !== oE), tg = nC(cs[0]) <= nC(cs[1]) ? cs[0] : cs[1];
+          const p = cloneMol(m); p.bonds = p.bonds.filter(b => !((b.a === tg && b.b === oE) || (b.b === tg && b.a === oE))); p.atoms.push({ el: 'C', arom: false, h: 0, charge: 0, br: false }); p.bonds.push({ a: tg, b: p.atoms.length - 1, o: 1 });
+          add(gt, 'Grignard opening of an epoxide', '1) CH3MgBr, ether  2) H3O+', 'Attack at the less hindered carbon', 'Inversion at the carbon attacked', 'SN2 ring opening', finishMol(p, new Set([tg, oE, p.atoms.length - 1]), []), null, 'Mg(OH)Br', ['Ring strain makes epoxides electrophilic enough for a Grignard. With ethylene oxide the product is a 1\u00b0 alcohol two carbons longer than R.']);
+        }
+        const hxg2 = A.findIndex((a, i) => ['Cl', 'Br', 'I'].includes(a.el) && adj[i].length === 1 && el(adj[i][0].j) === 'C' && !adj[adj[i][0].j].some(n => n.o === 2) && !adj[adj[i][0].j].some(n => n.o === 3));
+        if (hxg2 >= 0) add(gt, 'Grignard + CO2 (carboxylation)', '1) Mg, dry ether  2) CO2 (dry ice)  3) H3O+', 'Carboxylic acid with one more carbon', 'None', 'Nucleophilic addition to CO\u2082', Pd(-1, 0, [[hxg2, 'O', 2], [hxg2, 'O', 1]], { sets: [[hxg2, 'C']] }), null, 'Mg(OH)X', ['The Grignard reagent is made from the halide (R\u2013X + Mg), adds to CO\u2082 as to a carbonyl, and acidification frees the acid.']);
+        const ac = A.findIndex((a, i) => (a.el === 'O' && a.h === 1) || (a.el === 'C' && a.h === 1 && adj[i].length === 1 && adj[i][0].o === 3));
+        if (ac >= 0) { const an = cloneMol(m); an.atoms[ac].charge = -1; an.atoms[ac].br = true; an.atoms[ac].h = 0; add(['grignard'], 'Grignard as a base (acid-base side reaction)', 'CH3MgBr (any acidic O\u2013H, N\u2013H, terminal C\u2261C\u2013H)', 'Proton transfer: the Grignard is destroyed', 'None', 'Acid\u2013base', an, null, 'CH4 (the Grignard becomes an alkane)', ['A Grignard reagent is a very strong base (conjugate acid pKa \u2248 50), so it removes any proton from O\u2013H, N\u2013H, S\u2013H, C\u2261C\u2013H or a carboxylic acid before it can add to a carbonyl. This is why Grignard reactions need dry ether and substrates without acidic hydrogens (or protecting groups).']); R[R.length - 1].isAnion = true; R[R.length - 1].noName = true; }
+        // retrosynthesis: which Grignard + which carbonyl make this alcohol
+        const ohG = A.findIndex((a, i) => a.el === 'O' && a.h === 1 && adj[i].length === 1 && el(adj[i][0].j) === 'C' && sp3(adj[i][0].j) && !A[adj[i][0].j].arom);
+        if (ohG >= 0) {
+          const cG = adj[ohG][0].j, seenG = new Set();
+          adj[cG].filter(n => el(n.j) === 'C').forEach(n => {
+            const rr = n.j, sR = side(rr, cG), sC = side(cG, rr); if (!sR || !sC) return;
+            const carb = Pd(bi(cG, ohG), 2, [], { keep: sC }), rbr = Pd(-1, 0, [[rr, 'Br', 1]], { keep: sR }), key = molSig(carb) + '|' + molSig(rbr); if (seenG.has(key)) return; seenG.add(key);
+            add(gt, 'Grignard retrosynthesis', '1) R\u2013MgBr (made from the bromide drawn as co-product)  2) the carbonyl compound  3) H3O+', 'This disconnection: the C\u2013C bond to the carbinol carbon', 'None', 'Planning (retrosynthesis)', carb, null, 'none (planning card)', ['Read the alcohol backwards: break one C\u2013C bond to the C\u2013OH carbon. The piece that leaves with the carbon\u2013carbon bond becomes the Grignard reagent (R\u2013Br + Mg); the rest becomes the carbonyl compound (C\u2013OH \u2192 C=O). A 3\u00b0 alcohol has three possible disconnections, a 2\u00b0 alcohol two, a 1\u00b0 alcohol (RCH\u2082OH) one (with formaldehyde). Pick the one with the simplest, cheapest pieces.'], rbr);
+            R[R.length - 1].retro = true;
+          });
+        }
+      }
+      // --- ozonolysis (O3) and oxidative cleavage of C=C and C\u2261C
+      piBonds(m).slice(0, 1).forEach(pbz => {
+        const ea = pbz.a, eb = pbz.b, alkyne = pbz.o === 3, sa = side(ea, eb), sb = side(eb, ea), ring = !(sa && sb);
+        if (alkyne && ring) return;
+        const co2 = () => finishMol({ atoms: [{ el: 'C', arom: false, h: 0, charge: 0 }, { el: 'O', arom: false, h: 0, charge: 0 }, { el: 'O', arom: false, h: 0, charge: 0 }], bonds: [{ a: 0, b: 1, o: 2 }, { a: 0, b: 2, o: 2 }] }, new Set(), []);
+        const addsFor = (at, mode) => mode === 'ol' ? [[at, 'O', 1]] : mode === 'ald' ? [[at, 'O', 2]] : ((alkyne || A[at].h >= 1) ? [[at, 'O', 2], [at, 'O', 1]] : [[at, 'O', 2]]);
+        const piece = (at, set, mode) => (set.length === 1 && mode === 'acid' && (alkyne || A[at].h >= 1)) ? co2() : Pd(-1, 0, addsFor(at, mode), { keep: set });
+        const ringCut = mode => { const p = cloneMol(m); p.bonds = p.bonds.filter((b, i) => i !== pbz.k); const n0 = p.atoms.length; [ea, eb].forEach(at => addsFor(at, mode).forEach(([i, el, o]) => { p.atoms.push({ el, arom: false, h: 0, charge: 0, br: false }); p.bonds.push({ a: i, b: p.atoms.length - 1, o }); })); const t = new Set([ea, eb]); for (let q = n0; q < p.atoms.length; q++) t.add(q); return finishMol(p, t, []); };
+        const mk = (mode, name, reagents, regio, by, notes, tags) => { const maj = ring ? ringCut(mode) : piece(ea, sa, mode); add(tags, name, reagents, regio, 'None', 'Ozonide, then work-up', maj, null, by, notes, ring ? null : piece(eb, sb, mode)); };
+        if (!alkyne) {
+          mk('ald', 'Ozonolysis (reductive work-up)', '1) O3, CH2Cl2, \u221278 \u00b0C  2) Me2S (or Zn, H2O)', 'C=C cleaved; each carbon becomes C=O (aldehyde or ketone)', 'Me2S \u2192 DMSO (or ZnO)', ['A carbon that carries an H becomes an aldehyde, otherwise a ketone; a =CH\u2082 end gives formaldehyde. In a ring the two carbonyls stay in one molecule.'], ['redox', 'ozone']);
+          mk('acid', 'Ozonolysis (oxidative work-up)', '1) O3  2) H2O2', 'C=C cleaved; aldehydes are oxidised on to carboxylic acids', 'H2O (from H2O2)', ['Ketones stay ketones; carbons that would give an aldehyde end up as carboxylic acids, and a =CH\u2082 end becomes CO\u2082.'], ['redox', 'ozone']);
+          mk('ol', 'Ozonolysis (NaBH4 work-up)', '1) O3  2) NaBH4', 'C=C cleaved; carbonyls reduced to alcohols', 'borate salts', ['NaBH\u2084 reduces the aldehydes/ketones as they form: 1\u00b0 alcohols from aldehydes, 2\u00b0 alcohols from ketones.'], ['redox', 'ozone']);
+          mk('acid', 'Oxidative cleavage (hot KMnO4)', 'hot, conc. KMnO4, KOH; then H3O+', 'C=C cleaved; carboxylic acids (and ketones)', 'MnO2 (brown precipitate)', ['Like ozonolysis with oxidative work-up, but KMnO\u2084 is a stronger, less selective oxidant (it also oxidises alcohols and aldehydes).'], ['redox']);
+        } else {
+          mk('acid', 'Ozonolysis of an alkyne', '1) O3  2) H2O', 'C\u2261C cleaved; two carboxylic acids', 'H2O (work-up)', ['An internal alkyne gives two carboxylic acids; a terminal alkyne gives a carboxylic acid and CO\u2082. Ozone reacts with alkynes more slowly than with alkenes.'], ['redox', 'ozone']);
+          mk('acid', 'Oxidative cleavage of an alkyne (hot KMnO4)', 'hot KMnO4, KOH; then H3O+', 'C\u2261C cleaved; two carboxylic acids', 'MnO2 (brown precipitate)', ['Same products as ozonolysis; useful to prove where the triple bond was.'], ['redox']);
+        }
+      });
+      // --- alkyne extras: HBr/peroxides, acetylide formation, alkyne synthesis from dihalides
+      { const pbA = piBonds(m).find(b => b.o === 3);
+        if (pbA) {
+          const s1 = subScore(m, adj, pbA.a, pbA.b), s2 = subScore(m, adj, pbA.b, pbA.a), mkA = s1 >= s2 ? pbA.a : pbA.b, lkA = mkA === pbA.a ? pbA.b : pbA.a;
+          add(['halogen'], 'HBr + peroxides (alkyne)', 'HBr, ROOR', 'Anti-Markovnikov: Br on the less substituted carbon', '(E)/(Z) mixture', 'Free-radical chain', Pd(pbA.k, 2, [[lkA, 'Br', 1]]), null, 'none', ['Br\u2022 adds to the less hindered carbon, giving a vinylic radical on the more substituted carbon; HBr then delivers H\u2022. Only HBr works this way.']);
+        }
+        const tA2 = A.findIndex((a, i) => a.el === 'C' && a.h === 1 && adj[i].length === 1 && adj[i][0].o === 3);
+        if (tA2 >= 0) { const an = cloneMol(m); an.atoms[tA2].charge = -1; an.atoms[tA2].br = true; an.atoms[tA2].h = 0; add(['snE'], 'Deprotonation (acetylide formation)', 'NaNH2, NH3 (l)', 'Removes the terminal \u2261C\u2013H proton', 'None', 'Acid\u2013base', an, null, 'NH3', ['Terminal alkynes are unusually acidic for hydrocarbons (pKa \u2248 25 vs alkene 44, alkane 50) because the sp carbon (50% s-character) holds the lone pair. NaNH\u2082 (conjugate acid NH\u2083, pKa 38) deprotonates it completely; NaOH or alkoxides are too weak.']); }
+        // vicinal or geminal dihalide + 2 NaNH2 -> alkyne
+        const hv = (i) => adj[i].filter(n => HAL.includes(A[n.j].el));
+        let done2 = false;
+        m.bonds.forEach((b, k) => { if (done2 || b.o !== 1 || A[b.a].el !== 'C' || A[b.b].el !== 'C') return; const ha = hv(b.a), hb = hv(b.b); if (ha.length === 1 && hb.length === 1 && A[b.a].h >= 1 && A[b.b].h >= 1 && sp3(b.a) && sp3(b.b)) { done2 = true; add(['snE'], 'Double dehydrohalogenation (alkyne synthesis)', '1) 2 NaNH2 (3 for a terminal alkyne), NH3 (l)  2) H2O', 'Two E2 steps: \u2212HX, then \u2212HX again', 'Anti-periplanar H and X in each step', 'E2, then E2 of the vinyl halide', Pd(k, 3, [], { drop: [ha[0].j, hb[0].j] }), null, 'NaX and NH3 (2 equiv each)', ['The first E2 gives a vinyl halide; the second needs the very strong base NaNH\u2082 because the vinylic C\u2013H is harder to remove. If the product is a terminal alkyne it is deprotonated, so a third equivalent is used and water re-protonates it in the work-up.']); } });
+        A.forEach((a, c) => { if (done2 || a.el !== 'C' || !sp3(c)) return; const hc = hv(c); if (hc.length !== 2) return; const other = adj[c].filter(n => !HAL.includes(A[n.j].el)); if (a.h + other.length !== 2) return; const beta = other.find(n => A[n.j].el === 'C' && sp3(n.j) && A[n.j].h >= 2); if (!beta) return; done2 = true; add(['snE'], 'Double dehydrohalogenation (alkyne synthesis)', '1) 2 NaNH2 (3 for a terminal alkyne), NH3 (l)  2) H2O', 'Geminal dihalide \u2192 alkyne (two E2 steps)', 'Anti-periplanar H and X in each step', 'E2, then E2 of the vinyl halide', Pd(bi(c, beta.j), 3, [], { drop: [hc[0].j, hc[1].j] }), null, 'NaX and NH3 (2 equiv each)', ['The two halogens sit on the same carbon: the first E2 uses an H on the neighbouring carbon, the second E2 removes the second halide and another H.']); });
+      }
+      const rg3 = ringOf(m) || [];
+      if (pb3 && pb3.o === 2 && !rg3.includes(pb3.a) && !rg3.includes(pb3.b) && piBonds(m).length === 1 && A.length <= 12) {
+        const a0 = pb3.a, b0 = pb3.b, mk0 = nC(a0, b0) >= nC(b0, a0) ? a0 : b0, lk0 = mk0 === a0 ? b0 : a0, n0 = A.length, mon = [];
+        const tri = { atoms: [], bonds: [] }; for (let u = 0; u < 3; u++) { A.forEach(x => tri.atoms.push({ ...x })); m.bonds.forEach(b => tri.bonds.push({ a: b.a + u * n0, b: b.b + u * n0, o: b.o })); }
+        for (let u = 0; u < 3; u++) { const bd = tri.bonds.find(b => b.a === a0 + u * n0 && b.b === b0 + u * n0 || b.a === b0 + u * n0 && b.b === a0 + u * n0); bd.o = 1; }
+        tri.bonds.push({ a: mk0, b: lk0 + n0, o: 1 }, { a: mk0 + n0, b: lk0 + 2 * n0, o: 1 });
+        const touch = new Set([a0, b0, a0 + n0, b0 + n0, a0 + 2 * n0, b0 + 2 * n0]); finishMol(tri, touch, []);
+        const rad = { atoms: tri.atoms.map(x => ({ ...x })), bonds: tri.bonds.map(b => ({ ...b })) }; rad.atoms[mk0 + 2 * n0].h = Math.max(0, rad.atoms[mk0 + 2 * n0].h - 1); rad.atoms[mk0 + 2 * n0].rad = true; rad.atoms[mk0 + 2 * n0].br = true;
+        add(['radical'], 'Radical chain polymerisation', 'ROOR (or AIBN), heat; n monomers', 'Head-to-tail: the substituent ends up on every other carbon', 'Atactic (random) unless a special catalyst is used', 'Free-radical chain', tri, null, 'none: the monomers simply join (a trimer is drawn; the polymer has n units)', ['Radical polymerisation works for alkenes whose radical is stabilised (vinyl, styrene, acrylates). Chains stop when two radicals meet.']);
+        R[R.length - 1].stepImgs = { 1: rad };
+      }
+      const tA = A.findIndex((a, i) => a.el === 'C' && a.h === 1 && adj[i].length === 1 && adj[i][0].o === 3);
+      if (tA >= 0) add(['snE'], 'Acetylide alkylation', '1) NaNH2, NH3 (l)  2) CH3Br', 'New C\u2013C bond at the terminal carbon', 'None', 'Deprotonation, then SN2', Pd(-1, 0, [[tA, 'C', 1]]), null, 'NH3 (step 1) and NaBr (step 2)', ['A terminal alkyne C\u2013H (pKa \u2248 25) is removed by amide ion (NH3 pKa \u2248 38). The acetylide attacks a 1\u00b0 halide only; 2\u00b0/3\u00b0 halides give elimination.']);
+      R.forEach(r => { if (r.name === 'Catalytic hydrogenation' && pb && pb.o === 2) r.notes += ' Heats of hydrogenation (about, kcal/mol): ethene 32.8, propene 30, 1-butene 30.3, cis-2-butene 28.6, trans-2-butene 27.6, 2-methylpropene 28.4, 2,3-dimethyl-2-butene 26.6. The more substituted (more stable) the alkene, the less heat it releases.'; });
       // --- electrophilic aromatic substitution
       const ar = A.map((a, i) => a.arom && a.el === 'C' ? i : -1).filter(i => i >= 0);
       if (ar.length === 6) {
+        { const p = { atoms: A.map(x => ({ ...x, arom: false })), bonds: m.bonds.map(b => ({ ...b, o: b.o === 1.5 ? 1 : b.o })) }; add(['redox'], 'Hydrogenation of the aromatic ring', 'H2 (high pressure), Pt or Rh, heat', 'Ring becomes a saturated cyclohexane', 'Syn addition on the surface (cis product for substituted rings)', 'Surface-catalysed, stepwise', finishMol(p, new Set(ar), []), null, 'none', ['Needs much harsher conditions than alkene hydrogenation because aromatic stabilisation is lost. A C=C outside the ring is hydrogenated first (selective hydrogenation is possible).']); }
         const set = new Set(ar), subs = []; ar.forEach(i => adj[i].forEach(n => { if (!set.has(n.j)) subs.push([i, n.j]); }));
         if (subs.length <= 1) {
           const s = subs.length ? subs[0][0] : ar[0], dist = { [s]: 0 }; let fr = [s];
@@ -785,6 +895,7 @@
     }
 
     // ---------- SMILES writer (lets edited structures flow back through the same pipeline) ----------
+    let LAST_ORDER = [];
     function writeSMILES(m) {
       const n = m.atoms.length, adj = m.atoms.map(() => []);
       m.bonds.forEach((b, k) => { adj[b.a].push({ j: b.b, o: b.o, k }); adj[b.b].push({ j: b.a, o: b.o, k }); });
@@ -799,8 +910,9 @@
       const digit = {}, free = []; let nextD = 1;
       const bs = (o, a, b) => o === 2 ? '=' : o === 3 ? '#' : (o === 1 && m.atoms[a].arom && m.atoms[b].arom) ? '-' : '';
       const dd = d => d > 9 ? '%' + d : '' + d;
+      const order = [];
       const emit = i => {
-        let s = sym(i);
+        order.push(i); let s = sym(i);
         adj[i].filter(e => !tree.has(e.k)).forEach(e => {
           if (digit[e.k] === undefined) { const d = free.length ? free.shift() : nextD++; digit[e.k] = d; s += bs(e.o, i, e.j) + dd(d); }
           else { s += dd(digit[e.k]); free.push(digit[e.k]); free.sort((p, q) => p - q); }
@@ -809,7 +921,7 @@
         return s;
       };
       const parts = []; for (let i = 0; i < n; i++) if (!seen[i]) { dfs(i, -1); parts.push(emit(i)); }
-      return parts.join('.');
+      LAST_ORDER = order; return parts.join('.');
     }
 
     // Chair with substituents on chosen ring positions. items: [{g: ring position 0-5, ax: bool, label}]; g0 = position numbered C1
@@ -1033,8 +1145,8 @@
     let PARSE_INFO = null;
     const MULV = { di: 2, tri: 3, tetra: 4, penta: 5, hexa: 6 };
     function parseName(str) {
-      let t = str.trim().toLowerCase().replace(/\s+/g, ' '), stereo = null;
-      for (let g = true; g;) { g = false; const m = /^(\([0-9a-z,+\- ]*\)|cis|trans|z|e)-/.exec(t); if (m) { const w = m[1].replace(/[()]/g, ''); if (w === 'cis' || w === 'z') stereo = 'cis'; else if (w === 'trans' || w === 'e') stereo = 'trans'; t = t.slice(m[0].length); g = true; } }
+      let t = str.trim().toLowerCase().replace(/\s+/g, ' '), stereo = null, rs = [], ez = [];
+      for (let g = true; g;) { g = false; const m = /^(\([0-9a-z,+\- ]*\)|cis|trans|z|e)-/.exec(t); if (m) { const w = m[1].replace(/[()]/g, ''); if (w === 'cis' || w === 'z') stereo = 'cis'; else if (w === 'trans' || w === 'e') stereo = 'trans'; else if (/^(\d+[rsez],?)+$|^[rs]$/.test(w)) w.split(',').forEach(x => { const q = /^(\d*)([rsez])$/.exec(x); if (!q) return; if (q[2] === 'e' || q[2] === 'z') { ez.push({ loc: +q[1], d: q[2].toUpperCase() }); if (!stereo) stereo = q[2] === 'e' ? 'trans' : 'cis'; } else rs.push({ loc: q[1] ? +q[1] : null, d: q[2].toUpperCase() }); }); t = t.slice(m[0].length); g = true; } }
       let mol;
       const sp = t.indexOf(' ');
       if (sp > 0 && /(oate|carboxylate)$/.test(t.slice(sp + 1))) {   // ester: "alkyl alkanoate"
@@ -1046,7 +1158,7 @@
       const sum = mol.atoms.map(() => 0); mol.bonds.forEach(b => { sum[b.a] += b.o; sum[b.b] += b.o; });
       finishMol(mol, new Set(), []);
       mol.atoms.forEach((a, i) => { if (!a.br && Math.ceil(sum[i] - 1e-9) > VAL[a.el]) throw new Error('That name gives an impossible valence'); });
-      return { mol: { atoms: mol.atoms, bonds: mol.bonds }, stereo };
+      return { mol: { atoms: mol.atoms, bonds: mol.bonds }, stereo, rs, ez };
     }
     function attach(base, at, sub, order) {
       const off = base.atoms.length;
@@ -1150,6 +1262,33 @@
       const radT = ['Termination', 'The chain stops when two radicals meet: X\u2022 + X\u2022 \u2192 X\u2082; R\u2022 + X\u2022 \u2192 R\u2013X; R\u2022 + R\u2022 \u2192 R\u2013R (a trace of dimer). Termination is rare because radical concentrations are tiny.'];
       const carboc = 'The carbocation is planar, so the nucleophile can attack from either face (syn and anti products). A secondary cation next to a tertiary C\u2013H or a quaternary carbon may first undergo a 1,2-hydride or methyl shift.';
       const M = {
+        'Radical chlorination': [['Initiation', 'Light or heat splits the Cl\u2013Cl bond (about 58 kcal/mol) homolytically: Cl\u2013Cl \u2192 2 Cl\u2022.'], ['Propagation 1', `Cl\u2022 abstracts a hydrogen from ${S}, giving an alkyl radical R\u2022 and HCl. This step is exothermic and fast, so the transition state is early and resembles the reactants: chlorine is not very selective (1\u00b0 : 2\u00b0 : 3\u00b0 \u2248 1 : 3.8 : 5 per H).`], ['Propagation 2', `The alkyl radical takes a Cl from Cl\u2082: R\u2022 + Cl\u2013Cl \u2192 R\u2013Cl (${P}) + Cl\u2022. The new Cl\u2022 repeats step 1.${minor}`], radT, ['Further reaction', 'With excess Cl\u2082 the product is chlorinated again (CH\u2084 \u2192 CH\u2083Cl \u2192 CH\u2082Cl\u2082 \u2192 CHCl\u2083 \u2192 CCl\u2084), so use excess alkane to favour monochlorination.']],
+        'Radical chain polymerisation': [['Initiation', 'Heat makes the initiator split: RO\u2013OR \u2192 2 RO\u2022 (or AIBN \u2192 2 R\u2022 + N\u2082). RO\u2022 then adds to the CH\u2082 end of a monomer, leaving the unpaired electron on the substituted carbon (the more stable radical).'], ['Propagation', `The chain-end radical adds to the CH\u2082 end of another monomer (${S}), giving a new radical one unit longer. Repeating this step n times builds the polymer; units join head-to-tail (a trimer is drawn: ${P}).`], ['Termination', 'Two chain radicals meet: coupling joins two chains (R\u2022 + R\u2032\u2022 \u2192 R\u2013R\u2032); disproportionation moves an H from one chain end to the other, giving one saturated and one C=C end. Chains are long because radicals are scarce, so termination is rare.']],
+        'Nitro reduction': [['Step 1', `On the Pd surface H\u2082 splits into H atoms. ${S} is reduced stepwise: Ar\u2013NO\u2082 \u2192 Ar\u2013N=O (nitroso).`], ['Step 2', 'The nitroso compound is reduced to the hydroxylamine, Ar\u2013NHOH.'], ['Step 3', `Loss of the last oxygen as water gives the amine ${P}. (With Sn or Fe in HCl the electrons come from the metal and the amine is first formed as its ammonium salt; add base to free it.)`]],
+        'Nitrile reduction': [['Step 1', `H\u207b (from LiAlH\u2084) or H atoms (on Ni) add to the carbon of the C\u2261N of ${S}, giving an imine anion / imine.`], ['Step 2', `A second hydride adds to the C=N carbon, giving an amide anion; aqueous work-up protonates it to the primary amine ${P}.`]],
+        'Epoxidation': [['One concerted step', `The alkene \u03c0 bond of ${S} attacks the terminal oxygen of mCPBA while the O\u2013H proton is transferred to the carbonyl oxygen: all bonds change at once in a "butterfly" transition state. Both new C\u2013O bonds form on the same face (syn), so cis alkenes give cis-substituted epoxides. Product: ${P}; the by-product is m-chlorobenzoic acid.`]],
+        'syn-Dihydroxylation': [['Step 1: [3+2] addition', `OsO\u2084 adds across the C=C of ${S} in one concerted step, forming a cyclic osmate ester with both C\u2013O bonds on the same face.`], ['Step 2: cleavage', `Aqueous NaHSO\u2083 (or H\u2082S) reduces/hydrolyses the Os\u2013O bonds, releasing the cis diol ${P}. With catalytic OsO\u2084, NMO reoxidises osmium.`]],
+        'anti-Dihydroxylation': [['Step 1: epoxide', `mCPBA converts the alkene ${S} to an epoxide (syn addition of one O).`], ['Step 2: protonation', 'H\u2083O\u207a protonates the epoxide oxygen, making it a good leaving group.'], ['Step 3: backside attack', `Water attacks the more substituted carbon from the side opposite the C\u2013O bond (SN2-like, inversion), opening the ring; deprotonation gives ${P}. The two OH groups are anti.`]],
+        'Ozonolysis': [['Step 1: molozonide', `Ozone adds across the C=C of ${S} in a [3+2] cycloaddition, giving an unstable molozonide.`], ['Step 2: ozonide', 'The molozonide falls apart and recombines (retro-[3+2] then [3+2]) into the more stable ozonide.'], ['Step 3: reductive work-up', `Me\u2082S (or Zn/H\u2082O) removes an oxygen from the ozonide and splits it into two carbonyl compounds: ${P} and its co-product. The dimethyl sulfide is oxidised to DMSO.`]],
+        'Acetylide alkylation': [['Step 1: deprotonation', `Amide ion (NH\u2082\u207b) removes the terminal \u2261C\u2013H proton of ${S}: pKa \u2248 25 vs 38 for NH\u2083, so the equilibrium lies far to the acetylide.`], ['Step 2: SN2', `The acetylide carbon attacks the CH\u2083\u2013Br carbon from the back side (SN2), forming a new C\u2013C bond: ${P}. Only methyl and 1\u00b0 halides work; hindered halides eliminate instead.`]],
+        'Hydrogenation of the aromatic ring': [['Step 1: adsorption', `H\u2082 splits into H atoms on the metal surface (Pt, Rh) and the aromatic ring of ${S} lies flat on the surface. Hydrogenating benzene needs high pressure/temperature because aromaticity (~36 kcal/mol) must be overcome.`], ['Step 2: stepwise H transfer', `H atoms add to the ring one pair at a time, through cyclohexadiene and cyclohexene intermediates that stay on the surface (they cannot be isolated), giving ${P}.`]],
+        'Catalytic hydrogenation of a C=O': [['Step 1: adsorption', `H\u2082 splits on the Ni/Pt surface and the carbonyl of ${S} binds to it.`], ['Step 2: H transfer', `Two H atoms add across the C=O (needs more forcing conditions than C=C), giving ${P}. NaBH\u2084 is usually easier in the lab.`]],
+        'Ozonolysis (reductive work-up)': [['Step 1: [3+2] cycloaddition', `Ozone is a 1,3-dipole (O=O\u207a\u2013O\u207b). It adds across the C=C of ${S} in one concerted step at \u221278 \u00b0C, giving the unstable primary ozonide (molozonide, a 1,2,3-trioxolane).`], ['Step 2: cycloreversion', 'The molozonide falls apart: the C\u2013C and one O\u2013O bond break, giving a carbonyl compound and a carbonyl oxide (Criegee intermediate), still held close together.'], ['Step 3: recombination', 'The carbonyl oxide adds back to the carbonyl in another [3+2] step, giving the more stable secondary ozonide (a 1,2,4-trioxolane). Both original carbons are now cleaved apart.'], ['Step 4: reductive work-up', `Me\u2082S (or Zn / H\u2082O) takes one oxygen atom from the ozonide O\u2013O bond and releases two carbonyl compounds: ${P}${r.co ? ' and its co-product' : ''}. Me\u2082S is oxidised to DMSO. Aldehydes survive because nothing oxidises them.`]],
+        'Ozonolysis (oxidative work-up)': [['Step 1\u20133: ozonide', `As in any ozonolysis, O\u2083 adds to the C=C of ${S} (molozonide), the molozonide fragments into a carbonyl + carbonyl oxide, and these recombine to the secondary ozonide.`], ['Step 4: oxidative work-up', `H\u2082O\u2082 (the oxidant) converts every aldehyde that forms into a carboxylic acid; ketones are unaffected, and a =CH\u2082 end is oxidised all the way to CO\u2082. Products: ${P}${r.co ? ' and its co-product' : ''}.`]],
+        'Ozonolysis (NaBH4 work-up)': [['Step 1\u20133: ozonide', `O\u2083 adds across the C=C of ${S}; the molozonide fragments and recombines to the secondary ozonide.`], ['Step 4: reduction', `NaBH\u2084 reduces the ozonide / the carbonyl compounds it releases: H\u207b adds to each C=O, so aldehydes become 1\u00b0 alcohols and ketones become 2\u00b0 alcohols: ${P}${r.co ? ' and its co-product' : ''}.`]],
+        'Ozonolysis of an alkyne': [['Step 1: [3+2] cycloaddition', `Ozone adds to the C\u2261C of ${S} (slower than to a C=C because the alkyne \u03c0 bonds are less electron-rich), giving an unstable primary ozonide.`], ['Step 2: rearrangement', 'The ozonide rearranges to an \u03b1-dicarbonyl / anhydride-type intermediate in which the former triple bond carbons are each oxidised to carboxyl level.'], ['Step 3: hydrolysis', `Water splits the anhydride-type intermediate into two carboxylic acids: ${P}${r.co ? ' and ' + (iupacName(r.co) || 'a second product') : ''}. A terminal alkyne gives a carboxylic acid and CO\u2082.`]],
+        'Oxidative cleavage (hot KMnO4)': [['Step 1: syn-dihydroxylation', `MnO\u2084\u207b adds to the C=C of ${S} (cyclic manganate ester) and is hydrolysed to the 1,2-diol, as in cold KMnO\u2084.`], ['Step 2: further oxidation', 'Hot, concentrated oxidant cleaves the C\u2013C bond of the diol (via the \u03b1-hydroxy ketone), giving carbonyls; aldehydes are oxidised on to carboxylates, and a =CH\u2082 end becomes CO\u2082.'], ['Step 3: acidify', `H\u2083O\u207a protonates the carboxylates: ${P}${r.co ? ' and its co-product' : ''}. MnO\u2082 (brown) is the by-product.`]],
+        'Oxidative cleavage of an alkyne (hot KMnO4)': [['Step 1\u20132: diketone', `KMnO\u2084 oxidises the C\u2261C of ${S} through a manganate ester to a 1,2-diketone.`], ['Step 3: cleavage', `The diketone is cleaved between the carbonyls; each half is oxidised to a carboxylate. Acidifying gives ${P}${r.co ? ' and its co-product' : ''}.`]],
+        'HBr + peroxides (alkyne)': [['Initiation', 'Heat or light breaks the weak O\u2013O bond of the peroxide: RO\u2013OR \u2192 2 RO\u2022; then RO\u2022 + H\u2013Br \u2192 ROH + Br\u2022.'], ['Propagation 1', `Br\u2022 adds to the less substituted carbon of the C\u2261C of ${S}, which puts the unpaired electron on the more substituted carbon (a vinylic radical).`], ['Propagation 2', `The vinylic radical abstracts H from H\u2013Br, giving the vinyl bromide ${P} (anti-Markovnikov, E/Z mixture) and a new Br\u2022.`], ['Termination', 'Any two radicals combine (Br\u2022 + Br\u2022, R\u2022 + Br\u2022, R\u2022 + R\u2022) and the chain stops.']],
+        'Deprotonation (acetylide formation)': [['Step 1: acid\u2013base', `NH\u2082\u207b removes the terminal proton of ${S}: R\u2013C\u2261C\u2013H + NH\u2082\u207b \u2192 R\u2013C\u2261C\u207b + NH\u2083. The equilibrium lies far to the right because pKa(alkyne) \u2248 25 is much lower than pKa(NH\u2083) \u2248 38.`], ['Why it works', 'The lone pair of the acetylide sits in an sp orbital (50% s-character, held close to the nucleus), so the anion is stabilised. Hydroxide (pKa of H\u2082O 15.7) is too weak a base.'], ['What it is used for', 'The acetylide is a strong nucleophile (SN2 on 1\u00b0 halides, additions to carbonyls) and is re-protonated by water to regenerate the alkyne.']],
+        'Double dehydrohalogenation (alkyne synthesis)': [['Step 1: first E2', `NH\u2082\u207b removes an H anti-periplanar to a halide of ${S}; the halide leaves and a vinyl halide forms.`], ['Step 2: second E2', `The vinylic C\u2013H is harder to remove (sp\u00b2), so a second equivalent of the very strong base NaNH\u2082 is needed; it removes the second H\u2013X and forms the triple bond: ${P}.`], ['Step 3: work-up', 'If a terminal alkyne forms, a third equivalent of NaNH\u2082 deprotonates it to the acetylide (which drives the reaction); water in the work-up gives back the alkyne.']],
+        'Grignard with an acyl chloride': [['Step 0: reagent', 'R\u2013Br + Mg (dry ether) \u2192 R\u2013MgBr. The C\u2013Mg bond is strongly polarised so R behaves as R\u207b.'], ['Step 1: addition', `R\u207b attacks the carbonyl carbon of ${S}, giving a tetrahedral intermediate.`], ['Step 2: elimination', 'Cl\u207b is a good leaving group, so C=O re-forms and a ketone is released.'], ['Step 3: second addition', 'The ketone is more reactive than the acyl chloride, so a second R\u207b adds immediately, giving a magnesium alkoxide.'], ['Step 4: work-up', `H\u2083O\u207a protonates the alkoxide: ${P} (a 3\u00b0 alcohol with two identical R groups).`]],
+        'Gilman reagent with an acyl chloride': [['Step 1: addition', `The Gilman reagent R\u2082CuLi (much softer and less basic than RMgX) adds one R group to the carbonyl of ${S}.`], ['Step 2: elimination', `Cl\u207b leaves and the ketone ${P} is released. R\u2082CuLi does not attack ketones at \u221278 \u00b0C, so the reaction stops here.`]],
+        'Grignard with a nitrile (ketone synthesis)': [['Step 1: addition', `R\u207b attacks the carbon of the C\u2261N of ${S}; the \u03c0 electrons go to nitrogen, giving an imine anion (a magnesium salt of an N-metallated imine).`], ['Step 2: no second addition', 'The imine anion is negatively charged and not electrophilic, so a second R\u207b does not add (unlike with esters).'], ['Step 3: hydrolysis', `H\u2083O\u207a (with heat) protonates the nitrogen, water attacks the C=N carbon and NH\u2084\u207a is lost: the ketone ${P}.`]],
+        'Grignard opening of an epoxide': [['Step 1: SN2', `R\u207b attacks the less hindered ring carbon of ${S} from the back side. The strained C\u2013O bond breaks (relief of ring strain, about 27 kcal/mol) and an alkoxide forms.`], ['Step 2: work-up', `H\u2083O\u207a protonates the alkoxide: ${P}.`]],
+        'Grignard + CO2 (carboxylation)': [['Step 1: make the reagent', `${S} + Mg (dry ether) \u2192 R\u2013MgX (aryl and alkyl Cl, Br, I all work).`], ['Step 2: addition to CO\u2082', 'R\u207b attacks the carbon of CO\u2082 (O=C=O, poured over dry ice) to give a magnesium carboxylate.'], ['Step 3: acidify', `H\u2083O\u207a protonates the carboxylate: ${P}, one carbon longer than the halide.`]],
+        'Grignard as a base (acid-base side reaction)': [['Step 1: proton transfer', `R\u207b removes the most acidic proton of ${S} (O\u2013H, N\u2013H, \u2261C\u2013H, COOH): R\u2013MgX + H\u2013A \u2192 R\u2013H + A\u207b MgX\u207a. This is essentially instantaneous and irreversible because the alkane is a far weaker acid (pKa \u2248 50) than any of these.`], ['Consequence', 'The Grignard is used up (it becomes an alkane), so substrates with acidic hydrogens must be protected (for example an alcohol as a silyl ether) or the acidic site must be accounted for with an extra equivalent of reagent. Water and alcohols in the solvent destroy the reagent the same way.']],
+        'Grignard retrosynthesis': [['Step 1: find the carbinol carbon', `In ${S}, locate the carbon that carries the OH. It is the carbon that was the C=O carbon in the starting carbonyl compound.`], ['Step 2: disconnect one C\u2013C bond', 'Break a C\u2013C bond to that carbon. The carbon fragment that leaves with the bonding electrons is the nucleophile (R\u2013MgBr, from R\u2013Br + Mg: the co-product drawn). The other fragment becomes the carbonyl compound (drawn as the main product): aldehyde for a 2\u00b0 alcohol, ketone for a 3\u00b0 alcohol, formaldehyde for a 1\u00b0 alcohol.'], ['Step 3: forward reaction', 'R\u2013MgBr adds to the carbonyl carbon to give a magnesium alkoxide, and H\u2083O\u207a work-up gives the alcohol. A 3\u00b0 alcohol has three such routes (one per group on the carbinol carbon), a 2\u00b0 alcohol two. Choose the routes whose reagents contain no acidic H and are easy to make.']],
         'Radical bromination': [['Initiation', 'Light or heat splits the weak Br\u2013Br bond homolytically: Br\u2013Br \u2192 2 Br\u2022. Only a trace of Br\u2022 is needed.'], ['Propagation 1', `Br\u2022 abstracts the hydrogen that gives the most stable radical (3\u00b0 > 2\u00b0 > 1\u00b0) from ${S}: R\u2013H + Br\u2022 \u2192 R\u2022 + HBr. This step is endothermic, so its transition state resembles the radical, which is why bromine is so selective.`], ['Propagation 2', `The alkyl radical takes a Br from Br\u2082: R\u2022 + Br\u2013Br \u2192 R\u2013Br (${P}) + Br\u2022. The new Br\u2022 restarts step 1, so one initiation event drives thousands of cycles.${minor}`], radT],
         'Allylic / benzylic bromination': [['Initiation', 'Light (or a peroxide) makes a trace of Br\u2022. NBS reacts with the HBr formed to release a constant, very low concentration of Br\u2082 (NBS + HBr \u2192 Br\u2082 + succinimide).'], ['Propagation 1', `Br\u2022 abstracts the allylic/benzylic H from ${S}, giving a resonance-stabilised radical + HBr.`], ['Propagation 2', `The radical reacts with Br\u2082 to give ${P} and Br\u2022. Because [Br\u2082] is tiny, addition to the C=C cannot compete.${minor}`], radT],
         'HBr + peroxides': [['Initiation', 'Heat or light breaks the weak O\u2013O bond: RO\u2013OR \u2192 2 RO\u2022. Then RO\u2022 + H\u2013Br \u2192 RO\u2013H + Br\u2022.'], ['Propagation 1', `Br\u2022 adds to the less substituted alkene carbon of ${S}, which leaves the unpaired electron on the more substituted (more stable) carbon.`], ['Propagation 2', `That carbon radical takes H from H\u2013Br: R\u2022 + HBr \u2192 ${P} + Br\u2022 (anti-Markovnikov). Br\u2022 starts the next cycle.${minor}`], radT],
@@ -1197,6 +1336,8 @@
         'Friedel\u2013Crafts acylation': [['Step 1: acylium ion', 'CH\u2083COCl + AlCl\u2083 \u2192 CH\u2083C\u2261O\u207a (acylium, resonance-stabilised, does not rearrange) + AlCl\u2084\u207b.'], ['Step 2: attack', `The ring of ${S} attacks the acylium ion, forming an arenium ion.`], ['Step 3: deprotonation', `AlCl\u2084\u207b removes H\u207a, giving the aryl ketone ${P} (complexed to AlCl\u2083) + HCl.`], ['Step 4: work-up', 'Water frees the ketone from AlCl\u2083. The C=O deactivates the ring, so only one acyl group adds.' + minor]],
         '\u03b1-Bromination of a ketone / aldehyde': [['Step 1: enol formation', `Acid protonates the carbonyl oxygen of ${S}; loss of an \u03b1-H gives the enol (the more substituted enol is favoured, which sets the regiochemistry).`], ['Step 2: attack on Br\u2082', 'The enol C=C attacks Br\u2082, forming a C\u2013Br bond and an oxocarbenium ion + Br\u207b.'], ['Step 3: deprotonation', `Loss of H\u207a from oxygen gives ${P} + HBr.${minor}`]]
       };
+      if (/^Carbocation rearrangement/.test(r.name) && r.shift) return rearrSteps(r, S, P, Pm);
+      if (/^Carbocation shift analysis/.test(r.name) && r.analysis) { const a = r.analysis, st = { HX: `H\u2013Br protonates the C=C of ${S}: H adds to the carbon with more H atoms, leaving a ${a.cname} carbocation (drawn).`, hydration: `H\u2083O\u207a protonates the C=C of ${S}, leaving a ${a.cname} carbocation (drawn).`, alcoholHBr: `HBr protonates the OH of ${S} and water leaves, leaving a ${a.cname} carbocation (drawn).`, dehydration: `H\u2082SO\u2084 protonates the OH of ${S} and water leaves, leaving a ${a.cname} carbocation (drawn).`, solvolysis: `${S} ionises: the halide leaves, giving a ${a.cname} carbocation (drawn).` }[a.ctx]; return [['Step 1: carbocation forms', st], ['Step 2: could it rearrange?', a.text + ' A 1,2-shift only occurs if it gives a MORE stable cation (tertiary > secondary > primary > methyl; allylic, benzylic or next to O / N are extra stable).'], ['Step 3: outcome', 'No more stable cation is available, so the nucleophile (or base) reacts with this cation directly and the normal Markovnikov / Zaitsev product forms. To see a shift that does happen, try 3-methyl-1-butene or 3,3-dimethyl-1-butene.']]; }
       return M[r.name] || null;
     }
 
@@ -1223,23 +1364,26 @@
       const adj = neighbors(m), A = m.atoms, ring = ringOf(m);
       if (ring) {
         if (ring.some(i => A[i].arom || A[i].el !== 'C')) return null;
-        const set = new Set(ring), subs = []; ring.forEach(i => adj[i].forEach(n => { if (!set.has(n.j)) subs.push([i, n.j]); }));
-        if (subs.length !== 2 || subs[0][0] === subs[1][0]) return null;
-        return { kind: 'ring', ring, a: subs[0], b: subs[1] };
+        const set = new Set(ring), subs = []; ring.forEach(i => { const o = adj[i].filter(n => !set.has(n.j)); if (o.length > 1) subs.push(null); else if (o.length === 1) subs.push([i, o[0].j]); });
+        if (subs.length < 2 || subs.some(x => x === null)) return null;
+        return { kind: 'ring', ring, subs, a: subs[0], b: subs[1] };
       }
       for (const b of m.bonds) if (b.o === 2 && A[b.a].el === 'C' && A[b.b].el === 'C') {
         const sa = adj[b.a].filter(n => n.j !== b.b), sb = adj[b.b].filter(n => n.j !== b.a);
-        if (sa.length === 1 && sb.length === 1) return { kind: 'alkene', c1: b.a, c2: b.b, a: [b.a, sa[0].j], b: [b.b, sb[0].j] };
+        if (!sa.length || !sb.length || sa.length > 2 || sb.length > 2) continue;
+        const hi = (list, c) => { if (list.length === 1) return list[0].j; const d = cmpSpheres(cipSpheres(m, adj, list[0].j, c, 7), cipSpheres(m, adj, list[1].j, c, 7)); return d === 0 ? null : (d > 0 ? list[0].j : list[1].j); };
+        const ha = hi(sa, b.a), hb = hi(sb, b.b); if (ha === null || hb === null) continue;
+        return { kind: 'alkene', c1: b.a, c2: b.b, a: [b.a, ha], b: [b.b, hb] };
       }
       return null;
     }
-    const stereoWedges = (si, st) => { if (!si || !st || si.kind !== 'ring') return null; const w = {}; w[si.a[0] + '-' + si.a[1]] = 'w'; w[si.b[0] + '-' + si.b[1]] = st === 'cis' ? 'w' : 'h'; return w; };
+    const stereoWedges = (si, st) => { if (!si || !st || si.kind !== 'ring') return null; const w = {}; si.subs.forEach((x, k) => { w[x[0] + '-' + x[1]] = (st === 'cis' || k === 0) ? 'w' : 'h'; }); return w; };
     function flip2D(P, m, si, st) {
       if (!si || !st || si.kind !== 'alkene') return P;
       const Q = P.map(p => p.slice()), c1 = si.c1, c2 = si.c2, ax = Q[c2][0] - Q[c1][0], ay = Q[c2][1] - Q[c1][1];
       const side = i => Math.sign(ax * (Q[i][1] - Q[c1][1]) - ay * (Q[i][0] - Q[c1][0]));
       if ((st === 'cis') === (side(si.a[1]) === side(si.b[1]))) return Q;
-      const adj = neighbors(m), seen = new Set([c2, si.b[1]]), stack = [si.b[1]], br = [], L2 = ax * ax + ay * ay;
+      const adj = neighbors(m), seen = new Set([c1, c2]), stack = [c2], br = [], L2 = ax * ax + ay * ay;
       while (stack.length) { const x = stack.pop(); br.push(x); adj[x].forEach(n => { if (!seen.has(n.j)) { seen.add(n.j); stack.push(n.j); } }); }
       br.forEach(i => { const px = Q[i][0] - Q[c1][0], py = Q[i][1] - Q[c1][1], t = (px * ax + py * ay) / L2; Q[i][0] = Q[c1][0] + 2 * ax * t - px; Q[i][1] = Q[c1][1] + 2 * ay * t - py; });
       return Q;
@@ -1248,17 +1392,20 @@
       if (!si || !st) return geo;
       const X = geo.X.map(p => p.slice()), adj = geo.E.map(() => []); geo.B.forEach(b => { adj[b.a].push(b.b); adj[b.b].push(b.a); });
       const sb = (u, v) => [u[0] - v[0], u[1] - v[1], u[2] - v[2]], dt = (u, v) => u[0] * v[0] + u[1] * v[1] + u[2] * v[2], cr = (u, v) => [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
+      const pairs = si.kind === 'ring' ? si.subs : [si.a, si.b];
       let nrm = [0, 0, 0];
       if (si.kind === 'ring') { const R = si.ring, c = [0, 1, 2].map(k => R.reduce((t, i) => t + X[i][k], 0) / R.length); R.forEach((i, k) => { const q = cr(sb(X[i], c), sb(X[R[(k + 1) % R.length]], c)); nrm = [nrm[0] + q[0], nrm[1] + q[1], nrm[2] + q[2]]; }); }
       else { const axs = sb(X[si.c2], X[si.c1]), pn = cr(axs, sb(X[si.a[1]], X[si.c1])); nrm = cr(axs, pn); }
       const len = Math.hypot(...nrm); if (!len) return geo; nrm = nrm.map(v => v / len);
-      const sA = Math.sign(dt(sb(X[si.a[1]], X[si.a[0]]), nrm)), sB = Math.sign(dt(sb(X[si.b[1]], X[si.b[0]]), nrm));
-      if ((st === 'cis') === (sA === sB)) return geo;
-      const [atB, subB] = si.b, ring = new Set(si.ring || []), seen = new Set([atB, subB]), stack = [subB], move = [];
-      while (stack.length) { const x = stack.pop(); move.push(x); adj[x].forEach(j => { if (!seen.has(j)) { seen.add(j); stack.push(j); } }); }
-      adj[atB].forEach(j => { if (!ring.has(j) && j !== subB && geo.E[j] === 'H') move.push(j); });
-      const p0 = X[atB].slice();
-      move.forEach(i => { const d = dt(sb(X[i], p0), nrm); X[i] = [X[i][0] - 2 * d * nrm[0], X[i][1] - 2 * d * nrm[1], X[i][2] - 2 * d * nrm[2]]; });
+      const side = x => Math.sign(dt(sb(X[x[1]], X[x[0]]), nrm)), sA = side(pairs[0]), ring = new Set(si.ring || []);
+      for (let k = 1; k < pairs.length; k++) {
+        const want = (st === 'cis') ? sA : -sA; if (side(pairs[k]) === want) continue;
+        const [atB, subB] = pairs[k], alk = si.kind === 'alkene', seen = alk ? new Set([si.c1, atB]) : new Set([atB, subB]), stack = alk ? [atB] : [subB], move = [];
+        while (stack.length) { const x = stack.pop(); move.push(x); adj[x].forEach(j => { if (!seen.has(j)) { seen.add(j); stack.push(j); } }); }
+        if (!alk) adj[atB].forEach(j => { if (!ring.has(j) && j !== subB && geo.E[j] === 'H') move.push(j); });
+        const p0 = X[atB].slice();
+        move.forEach(i => { const d = dt(sb(X[i], p0), nrm); X[i] = [X[i][0] - 2 * d * nrm[0], X[i][1] - 2 * d * nrm[1], X[i][2] - 2 * d * nrm[2]]; });
+      }
       return { ...geo, X };
     }
     // MDL molfile (V2000) -> molecule; explicit hydrogens are dropped and recomputed
@@ -1361,7 +1508,8 @@
         const specified = !!want || Object.keys(wedges).some(k => k.startsWith(c + '-'));
         tags.push({ c, n: idx + 1, d: specified ? descFromDrawing(m, P, zmap, c, rank) : null });
       });
-      return { wedges, hs, tags };
+      const labels = []; if (si && si.kind === 'alkene' && entry.stereo) labels.push({ c: si.c1, c2: si.c2, txt: entry.stereo === 'cis' ? '(Z)' : '(E)' });
+      return { wedges, hs, tags, labels };
     }
     function stereoExtras(sd, pt, s) {
       let out = '';
@@ -1371,7 +1519,9 @@
         else for (let q = 1; q <= 6; q++) { const f = q / 6, cx = x0 + (x1 - x0) * f, cy = y0 + (y1 - y0) * f, hw = 4.5 * f; out += `<line x1="${(cx - px * hw).toFixed(1)}" y1="${(cy - py * hw).toFixed(1)}" x2="${(cx + px * hw).toFixed(1)}" y2="${(cy + py * hw).toFixed(1)}" stroke="#1e293b" stroke-width="1.8"/>`; }
         out += `<text x="${(x1 + h.dx * 9).toFixed(1)}" y="${(y1 + h.dy * 9 + 4).toFixed(1)}" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="600" fill="#1e293b">H</text>`;
       });
-      (sd.tags || []).forEach(t => { const [x, y] = pt(t.c); out += `<text x="${(x + 11).toFixed(1)}" y="${(y - 9).toFixed(1)}" font-family="sans-serif" font-size="11" font-weight="700" fill="${t.d ? (t.d === 'R' ? '#b91c1c' : '#1d4ed8') : '#94a3b8'}">${t.n}${t.d ? ' (' + t.d + ')' : ' ?'}</text>`; });
+      (sd.labels || []).forEach(t => { const [x1, y1] = pt(t.c), [x2, y2] = pt(t.c2); out += `<text x="${((x1 + x2) / 2).toFixed(1)}" y="${((y1 + y2) / 2 - 12).toFixed(1)}" text-anchor="middle" font-family="sans-serif" font-size="11" font-weight="700" fill="#15803d">${t.txt}</text>`; });
+      const multi = (sd.tags || []).length > 1;
+      (sd.tags || []).forEach(t => { const [x, y] = pt(t.c); out += `<text x="${(x + 11).toFixed(1)}" y="${(y - 9).toFixed(1)}" font-family="sans-serif" font-size="11" font-weight="700" fill="${t.d ? (t.d === 'R' ? '#b91c1c' : '#1d4ed8') : '#94a3b8'}">${t.d ? (multi ? t.n + ' ' : '') + '(' + t.d + ')' : (multi ? '*' + t.n : '*')}</text>`; });
       return out;
     }
     // 3D: make each centre with a chosen R/S match by swapping its two lowest-priority substituents (acyclic branches only)
@@ -1394,6 +1544,148 @@
     }
     let CIP_POS3 = 'S';
 
+    // ---------- Radicals: where they form, how stable they are, and radical halogenation ----------
+    function radicalSites(m) {
+      const adj = neighbors(m), A = m.atoms, map = {}, cOf = i => adj[i].filter(n => A[n.j].el === 'C').length;
+      A.forEach((a, i) => {
+        if (a.el !== 'C' || a.h === 0 || a.charge) return;
+        let type, bde, kind = 'sp3', why;
+        const dbl = adj[i].some(n => n.o === 2), trp = adj[i].some(n => n.o === 3);
+        if (a.arom) { type = 'aryl (ring C\u2013H)'; bde = 113; kind = 'other'; why = 'The unpaired electron sits in an sp\u00b2 orbital in the ring plane and is not conjugated with the \u03c0 system: a very strong C\u2013H bond that is hard to break.'; }
+        else if (trp) { type = 'alkynyl (\u2261C\u2013H)'; bde = 133; kind = 'other'; why = 'The sp carbon holds the electron tightly (50% s-character): the strongest C\u2013H bonds, not radical-prone.'; }
+        else if (dbl && adj[i].some(n => n.o === 2 && A[n.j].el === 'O')) { type = 'acyl (aldehyde C\u2013H)'; bde = 89; why = 'The acyl radical is stabilised by the carbonyl group, so the aldehyde C\u2013H bond is weak.'; }
+        else if (dbl) { type = 'vinylic (C=C\u2013H)'; bde = 111; kind = 'other'; why = 'An sp\u00b2 radical in the plane, not delocalised: a strong C\u2013H bond.'; }
+        else {
+          const nC = cOf(i), base = nC === 0 ? ['methyl', 105] : nC === 1 ? ['primary', 101] : nC === 2 ? ['secondary', 98.5] : ['tertiary', 96.5];
+          const allyl = adj[i].some(n => A[n.j].el === 'C' && !A[n.j].arom && adj[n.j].some(x => x.o === 2 && A[x.j].el === 'C')), benz = adj[i].some(n => A[n.j].arom);
+          const aO = adj[i].some(n => A[n.j].el === 'O'), aN = adj[i].some(n => A[n.j].el === 'N'), aCO = adj[i].some(n => A[n.j].el === 'C' && adj[n.j].some(x => x.o === 2 && A[x.j].el === 'O'));
+          type = base[0]; bde = base[1];
+          why = { methyl: 'No alkyl groups to donate electron density: the least stable alkyl radical (strongest C\u2013H).', primary: 'One alkyl group stabilises the radical by hyperconjugation.', secondary: 'Two alkyl groups stabilise it by hyperconjugation.', tertiary: 'Three alkyl groups stabilise it by hyperconjugation: the most stable simple alkyl radical (weakest C\u2013H).' }[base[0]];
+          if (benz) { type = 'benzylic (' + base[0] + ')'; bde = 89; why = 'The radical is delocalised into the aromatic ring (resonance): a very weak C\u2013H bond.'; }
+          else if (allyl) { type = 'allylic (' + base[0] + ')'; bde = 88; why = 'The radical is delocalised over the C=C (resonance): a very weak C\u2013H bond.'; }
+          else if (aO) { type = base[0] + ', next to O'; bde = Math.min(bde, 93); why = 'An oxygen lone pair donates into the half-filled orbital, stabilising the radical (this is why ethers form peroxides in air).'; }
+          else if (aN) { type = base[0] + ', next to N'; bde = Math.min(bde, 91); why = 'A nitrogen lone pair donates into the half-filled orbital, stabilising the radical.'; }
+          else if (aCO) { type = base[0] + ', next to C=O'; bde = Math.min(bde, 94); why = 'The adjacent C=O stabilises the radical by delocalisation.'; }
+        }
+        const rm = { atoms: A.map(x => ({ ...x })), bonds: m.bonds.map(b => ({ ...b })) }; rm.atoms[i].h -= 1; rm.atoms[i].rad = true; rm.atoms[i].br = true;
+        const sg = molSig({ atoms: rm.atoms.map((x, k) => k === i ? { ...x, charge: 99 } : x), bonds: rm.bonds });
+        if (!map[sg]) map[sg] = { type, bde, kind, why, sites: [], nH: 0, radical: rm, label: type + ' ' + 'C' + (a.h - 1 ? 'H' + (a.h - 1 > 1 ? a.h - 1 : '') : '') + '\u2022' };
+        map[sg].sites.push(i); map[sg].nH += a.h;
+      });
+      return Object.values(map).sort((p, q) => p.bde - q.bde);
+    }
+    const HAL_RATE = { Cl: { methyl: 0.5, primary: 1, secondary: 3.8, tertiary: 5, special: 4 }, Br: { methyl: 0.03, primary: 1, secondary: 82, tertiary: 1640, special: 4000 } };
+    function radHalogen(m, X) {
+      const gs = radicalSites(m).filter(g => g.kind === 'sp3'); if (!gs.length) return null;
+      const cls = g => /allylic|benzylic|acyl|next to/.test(g.type) ? 'special' : /tertiary/.test(g.type) ? 'tertiary' : /secondary/.test(g.type) ? 'secondary' : /primary/.test(g.type) ? 'primary' : 'methyl';
+      const w = gs.map(g => g.nH * HAL_RATE[X][cls(g)]), tot = w.reduce((t, x) => t + x, 0);
+      const res = gs.map((g, i) => ({ g, pct: 100 * w[i] / tot })).sort((p, q) => q.pct - p.pct), prod = g => sub(m, [[g.sites[0], X, 1]]);
+      const names = res.map(r => `${iupacName(prod(r.g)) || 'product'} ${r.pct < 1 ? r.pct.toFixed(2) : r.pct.toFixed(0)}%`);
+      return { major: prod(res[0].g), minor: res[1] ? prod(res[1].g) : null, radical: res[0].g.radical, pct: res[0].pct, note: 'Estimated monosubstitution mixture (relative rates per H: ' + (X === 'Br' ? '1\u00b0 : 2\u00b0 : 3\u00b0 \u2248 1 : 82 : 1640' : '1\u00b0 : 2\u00b0 : 3\u00b0 \u2248 1 : 3.8 : 5') + ', times the number of H atoms): ' + names.join('; ') + '.' };
+    }
+    function radicalCards(m) {
+      const gs = radicalSites(m), out = [];
+      gs.forEach((g, i) => out.push({ tags: ['radical'], isRadical: true, name: 'Radical from ' + g.type + ' C\u2013H', reagents: 'C\u2013H BDE \u2248 ' + g.bde + ' kcal/mol', regio: g.bde <= 90 ? 'weak C\u2013H: radical forms easily' : g.bde <= 99 ? 'moderate C\u2013H bond' : 'strong C\u2013H: radical is hard to form', stereo: 'planar radical centre', mech: 'stability rank ' + (i + 1) + ' of ' + gs.length + ' (1 = most stable)', product: g.radical, minor: null, co: null, by: 'HBr or HCl when Br\u2022 / Cl\u2022 abstracts this H', notes: g.why + (g.sites.length > 1 ? ' ' + g.sites.length + ' equivalent positions give the same radical.' : '') }));
+      const A = m.atoms, adj = neighbors(m);
+      if (A.some((a, i) => a.el === 'O' && adj[i].some(n => A[n.j].el === 'O'))) out.unshift({ tags: ['radical'], isRadical: true, name: 'Peroxide O\u2013O bond', reagents: 'O\u2013O BDE \u2248 35\u201350 kcal/mol', regio: 'very weak bond: breaks on gentle heating or light', stereo: '-', mech: 'homolysis gives two RO\u2022 radicals', product: m, minor: null, co: null, by: '', notes: 'Peroxides (ROOR) are classic radical initiators: RO\u2022 then starts chains such as anti-Markovnikov HBr addition or polymerisation.' });
+      return out;
+    }
+
+    // ---------- Carbocation rearrangements: 1,2-hydride shift and 1,2-methyl (alkyl) shift ----------
+    const cloneMol = m => ({ atoms: m.atoms.map(a => ({ ...a })), bonds: m.bonds.map(b => ({ ...b })) });
+    const bondSum = (m, i) => m.bonds.reduce((t, b) => t + (b.a === i || b.b === i ? b.o : 0), 0);
+    function cationAt(mol, idx) { const p = cloneMol(mol), a = p.atoms[idx]; a.charge = 1; a.br = true; a.h = Math.max(0, 3 - Math.ceil(bondSum(p, idx) - 1e-9)); return p; }
+    function cStab(mol, adj, i) {
+      const A = mol.atoms; let sc = adj[i].filter(n => A[n.j].el === 'C').length;
+      if (adj[i].some(n => A[n.j].arom)) sc += 1.5; else if (adj[i].some(n => A[n.j].el === 'C' && adj[n.j].some(x => x.o === 2 && A[x.j].el === 'C'))) sc += 1.5;
+      if (adj[i].some(n => A[n.j].el === 'O' || A[n.j].el === 'N')) sc += 2;
+      return sc;
+    }
+    const cationName = (mol, i) => { const sc = cStab(mol, neighbors(mol), i); return sc >= 3 ? 'tertiary' : sc >= 2 ? 'secondary' : sc >= 1 ? 'primary' : 'methyl'; };
+    // best 1,2-shift that gives a MORE stable cation (hydride if the neighbour has an H, otherwise a methyl / alkyl group)
+    function cationShifts(mol, c, all) {
+      const adj = neighbors(mol), A = mol.atoms, s0 = cStab(mol, adj, c), out = [];
+      adj[c].forEach(n => {
+        const x = n.j; if (A[x].el !== 'C' || A[x].arom || A[x].charge || !adj[x].every(q => q.o === 1)) return;
+        const tryMake = (kind, g) => {
+          const p = cloneMol(mol); p.atoms[c].charge = 0; p.atoms[c].br = false; p.atoms[x].charge = 1; p.atoms[x].br = true;
+          if (kind !== 'hydride') { const bd = p.bonds.findIndex(b => (b.a === x && b.b === g) || (b.b === x && b.a === g)); p.bonds[bd] = { a: c, b: g, o: 1 }; }
+          p.atoms[x].h = Math.max(0, 3 - Math.ceil(bondSum(p, x) - 1e-9)); p.atoms[c].h = Math.max(0, 4 - Math.ceil(bondSum(p, c) - 1e-9));
+          const sNew = cStab(p, neighbors(p), x), delta = sNew - s0;
+          if (delta > 0 || all) out.push({ kind, cat: p, at: x, from: c, score: sNew, delta, group: g, hs: A[x].h });
+        };
+        if (A[x].h > 0) tryMake('hydride'); else adj[x].forEach(q => { if (q.j !== c && A[q.j].el === 'C' && !A[q.j].arom) tryMake('methyl', q.j); });
+      });
+      out.sort((p, q) => q.score - p.score);
+      const seen = new Set(), uniq = []; out.forEach(o => { const key = molSig({ atoms: o.cat.atoms.map((a, i) => i === o.at ? { ...a, charge: 7 } : a), bonds: o.cat.bonds }); if (!seen.has(key)) { seen.add(key); uniq.push(o); } });
+      return uniq;
+    }
+    function capture(cat, idx, el) { const p = cloneMol(cat); p.atoms[idx].charge = 0; p.atoms[idx].br = false; p.atoms.push({ el, arom: false, h: 0, charge: 0, br: false }); p.bonds.push({ a: idx, b: p.atoms.length - 1, o: 1 }); return finishMol(p, new Set([idx, p.atoms.length - 1]), []); }
+    function loseH(cat, idx, rank) {
+      const adj = neighbors(cat), A = cat.atoms, bs = adj[idx].filter(n => A[n.j].el === 'C' && !A[n.j].arom && A[n.j].h > 0 && !A[n.j].charge && adj[n.j].every(q => q.o === 1)).map(n => [n.j, adj[n.j].filter(q => A[q.j].el === 'C' && q.j !== idx).length]).sort((p, q) => q[1] - p[1]);
+      const pick = bs[rank || 0]; if (!pick) return null;
+      const p = cloneMol(cat); p.atoms[idx].charge = 0; p.atoms[idx].br = false; const bd = p.bonds.find(b => (b.a === idx && b.b === pick[0]) || (b.b === idx && b.a === pick[0])); bd.o = 2;
+      return finishMol(p, new Set([idx, pick[0]]), []);
+    }
+    function rearrCards(m) {
+      const adj = neighbors(m), A = m.atoms, R = [], HAL = ['F', 'Cl', 'Br', 'I'], seenG = new Set();
+      const mark = (mol, i) => molSig({ atoms: mol.atoms.map((a, k) => k === i ? { ...a, charge: 7 } : a), bonds: mol.bonds });
+      const fr = (mol, i) => 'C' + (mol.atoms[i].h ? 'H' + (mol.atoms[i].h > 1 ? mol.atoms[i].h : '') : '');
+      const mk = (grp, ctx, label, reagents, by, cat0, c0, nuc) => {
+        const fin = (cat, idx) => nuc === 'E1' ? loseH(cat, idx) : capture(cat, idx, nuc);
+        const sh = cationShifts(cat0, c0);
+        if (sh.length) {
+          const s = sh[0], maj = fin(s.cat, s.at); let mnr = fin(cat0, c0); if (!maj || !mnr) return;
+          if (nuc === 'E1' && molSig(maj) === molSig(mnr)) mnr = loseH(s.cat, s.at, 1) || mnr;
+          const kindTxt = s.kind === 'hydride' ? '1,2-hydride shift' : '1,2-methyl shift';
+          R.push({ tags: ['rearr'], name: 'Carbocation rearrangement (' + kindTxt + ')', ctx, reagents, regio: 'Rearranged product is major (more stable cation)', stereo: 'Racemic / mixture (planar cations)', mech: 'Carbocation + ' + kindTxt, product: maj, minor: mnr, by, stepImgs: { 0: cat0, 1: s.cat }, shift: s, c0cat: cat0,
+            notes: `${label}. The ${cationName(cat0, c0)} cation next to a ${s.kind === 'hydride' ? 'carbon bearing H' : 'quaternary carbon'} rearranges to a ${cationName(s.cat, s.at)} cation: a ${s.kind === 'hydride' ? 'hydrogen moves with its two bonding electrons (hydride shift)' : 'methyl group moves with its bonding electrons (methyl shift)'} from the neighbouring carbon to the cationic carbon. Both products form; the rearranged one is major because it comes from the more stable cation.` + (cStab(cat0, neighbors(cat0), c0) <= 1 ? ' A primary cation is too unstable to form, so the shift happens as the leaving group departs (concerted).' : '') });
+          return;
+        }
+        // shifts to a cation of EQUAL stability (for example 3\u00b0 to 3\u00b0): reversible, a mixture of products forms
+        const same = mark(cat0, c0), eq = cationShifts(cat0, c0, true).filter(o => o.delta === 0 && mark(o.cat, o.at) !== same).slice(0, 3); let made = 0;
+        eq.forEach(o => {
+          const maj = fin(o.cat, o.at), mnr = fin(cat0, c0); if (!maj || !mnr || molSig(maj) === molSig(mnr)) return; made++;
+          const pk = ctx + '|' + [molSig(maj), molSig(mnr)].sort().join('|'); if (seenG.has(pk)) return; seenG.add(pk);
+          const kindTxt = o.kind === 'hydride' ? '1,2-hydride shift' : '1,2-methyl shift';
+          R.push({ tags: ['rearr'], name: 'Carbocation rearrangement (' + kindTxt + ', equal stability)', ctx, reagents, regio: 'Cations of equal stability interconvert: a mixture of products forms', stereo: 'Racemic / mixture (planar cations)', mech: 'Carbocation + ' + kindTxt + ' (reversible)', product: maj, minor: mnr, lab: ['Rearranged product', 'Unrearranged product'], by, stepImgs: { 0: cat0, 1: o.cat }, shift: o, c0cat: cat0, equal: true,
+            notes: `${label}. The ${cationName(cat0, c0)} cation can ${o.kind === 'hydride' ? 'move a hydrogen (hydride shift) from the ' + fr(cat0, o.at) + ' neighbour' : 'move a methyl group from the quaternary neighbour'} to give another ${cationName(o.cat, o.at)} cation of about the same stability. With no driving force the cations interconvert quickly (barrier only a few kcal/mol) and each is captured by the nucleophile, so both products form; the ratio depends on product stability and sterics, not on cation stability.` });
+        });
+        if (made) return;
+        if (seenG.has(grp)) return; seenG.add(grp);
+        const alls = cationShifts(cat0, c0, true);
+        const lines = alls.map(o => `A ${o.kind === 'hydride' ? '1,2-hydride shift from the ' + fr(cat0, o.at) + ' neighbour' : '1,2-methyl shift from the quaternary neighbour'} would give a ${cationName(o.cat, o.at)} cation: ${o.delta > 0 ? 'more stable, so it happens' : mark(o.cat, o.at) === same ? 'the very same cation (a degenerate shift), so nothing changes' : o.delta === 0 ? 'about equally stable, so there is no driving force' : 'less stable, so it does not happen'}.`);
+        const text = lines.length ? lines.join(' ') : 'The neighbouring carbons have no H atom or alkyl group that could shift.';
+        const alt = alls.find(o => o.delta <= 0 && mark(o.cat, o.at) !== same) || alls[0];
+        R.push({ tags: ['rearr'], name: 'Carbocation shift analysis (no favourable shift)', ctx, reagents, regio: 'No shift gives a MORE stable cation: no rearrangement', stereo: 'Racemic / mixture (planar cation)', mech: 'Carbocation (shifts checked)', product: cat0, minor: null, by: 'none', isCation: true, analysis: { text, cname: cationName(cat0, c0), ctx }, stepImgs: alt ? { 0: cat0, 1: alt.cat } : { 0: cat0 },
+          notes: `${label}. The carbocation is ${cationName(cat0, c0)}. ${text} A 1,2-shift only happens when it gives a MORE stable cation (tertiary > secondary > primary > methyl). Try 3-methyl-1-butene or 3,3-dimethyl-1-butene to see a shift that does happen.` });
+      };
+      const pb = piBonds(m).find(b => b.o === 2);
+      if (pb) {
+        const sa = subScore(m, adj, pb.a, pb.b), sb = subScore(m, adj, pb.b, pb.a), base = product(m, pb.k, 1, []), starts = sa === sb ? [pb.a, pb.b] : [sa >= sb ? pb.a : pb.b];
+        starts.forEach(mkC => { const cat = cationAt(base, mkC);
+          mk('alkene' + mkC, 'HX', 'Alkene + HBr: protonation gives a carbocation', 'HBr (H\u207a first, then Br\u207b)', 'none', cat, mkC, 'Br');
+          mk('alkene' + mkC, 'hydration', 'Alkene + H\u2083O\u207a: protonation gives a carbocation', 'H\u2082O, cat. H\u2082SO\u2084', 'none (acid is regenerated)', cat, mkC, 'O'); });
+      }
+      const oh = A.findIndex((a, i) => a.el === 'O' && a.h === 1 && adj[i].length === 1 && A[adj[i][0].j].el === 'C' && !A[adj[i][0].j].arom && adj[adj[i][0].j].every(n => n.o === 1));
+      if (oh >= 0) {
+        const c = adj[oh][0].j, mol = product(m, -1, 0, [], { drop: [oh] }), ci = c - (oh < c ? 1 : 0), cat = cationAt(mol, ci);
+        mk('alcohol', 'alcoholHBr', 'Alcohol + HBr: the OH is protonated and water leaves', 'conc. HBr', 'H\u2082O', cat, ci, 'Br');
+        mk('alcohol', 'dehydration', 'Alcohol + H\u2082SO\u2084: the OH is protonated and water leaves (E1)', 'conc. H\u2082SO\u2084, heat', 'H\u2082O', cat, ci, 'E1');
+      }
+      const hx = A.findIndex((a, i) => HAL.includes(a.el) && adj[i].length === 1 && A[adj[i][0].j].el === 'C' && !A[adj[i][0].j].arom && adj[adj[i][0].j].every(n => n.o === 1));
+      if (hx >= 0) {
+        const c = adj[hx][0].j, mol = product(m, -1, 0, [], { drop: [hx] }), ci = c - (hx < c ? 1 : 0), cat = cationAt(mol, ci);
+        mk('halide', 'solvolysis', 'Alkyl halide in a polar protic solvent: the halide leaves (SN1 / E1)', 'H\u2082O (or EtOH), warm', 'HX', cat, ci, 'O');
+      }
+      return R;
+    }
+    function rearrSteps(r, S, P, Pm) {
+      const sh = r.shift, hyd = sh.kind === 'hydride', start = { HX: `The \u03c0 bond of ${S} attacks H\u2013Br: H adds to the carbon with more H atoms, leaving a ${cationName(r.c0cat, r.shift.from)} carbocation (drawn).`, hydration: `H\u2083O\u207a protonates the C=C of ${S}, leaving a ${cationName(r.c0cat, r.shift.from)} carbocation (drawn).`, alcoholHBr: `HBr protonates the OH of ${S}; water leaves, leaving a ${cationName(r.c0cat, r.shift.from)} carbocation (drawn).`, dehydration: `H\u2082SO\u2084 protonates the OH of ${S}; water leaves, leaving a ${cationName(r.c0cat, r.shift.from)} carbocation (drawn).`, solvolysis: `${S} ionises in the polar protic solvent: the halide leaves, giving a ${cationName(r.c0cat, r.shift.from)} carbocation (drawn).` }[r.ctx];
+      const last = { HX: `Br\u207b attacks the cation carbon: the rearranged cation gives ${P} (major); any unrearranged cation gives ${Pm} (minor).`, hydration: `Water attacks the cation and a second water removes H\u207a: ${P} (major, from the rearranged cation) and ${Pm} (minor).`, alcoholHBr: `Br\u207b attacks the cation: ${P} (major, rearranged) and ${Pm} (minor).`, dehydration: `A base removes a \u03b2-hydrogen (Zaitsev): ${P} (major, from the rearranged cation) and ${Pm} (minor).`, solvolysis: `Water attacks (SN1) the cation and a second water removes H\u207a: ${P} (major, rearranged) and ${Pm} (minor); heating also gives alkenes by E1.` }[r.ctx];
+      return [['Step 1: carbocation forms', start], [hyd ? 'Step 2: 1,2-hydride shift' : 'Step 2: 1,2-methyl shift', (sh.delta === 0) ? `A C\u2013H (or C\u2013CH\u2083) bond on the neighbouring carbon overlaps with the empty p orbital and the group moves WITH its bonding pair to the cationic carbon. The new cation is ${cationName(r.shift.cat, r.shift.at)} too, so it is about as stable as the first: there is no driving force, the shift is reversible and the cations interconvert rapidly (barrier only a few kcal/mol). Each cation is captured by the nucleophile, so both products form.` : hyd ? `A C\u2013H bond on the neighbouring carbon overlaps with the empty p orbital of the cation. The hydrogen moves WITH its two bonding electrons (a hydride, H:\u207b) to the cationic carbon, and the positive charge moves to the carbon the H left. The new cation is ${cationName(r.shift.cat, r.shift.at)}, more stable by hyperconjugation (roughly 10\u201315 kcal/mol per step up in substitution). The barrier is only a few kcal/mol, so this is faster than capture by the nucleophile.` : `A C\u2013CH\u2083 bond on the neighbouring quaternary carbon overlaps with the empty p orbital. The methyl group moves WITH its two bonding electrons to the cationic carbon and the charge moves to the quaternary carbon. The new cation is ${cationName(r.shift.cat, r.shift.at)}, more stable. A methyl shift happens only when the neighbour has no H to give (no hydride shift available).`], ['Step 3: product formation', last], ['Where to expect shifts', 'Look for a carbocation next to a carbon that is tertiary (C\u2013H) or quaternary, in SN1, E1, HX / H\u2083O\u207a additions and alcohol dehydration. No shift in SN2, E2, halonium (Br\u2082), oxymercuration or hydroboration, because no free carbocation forms.']];
+    }
+
     // ==== UI ====
     const RXS = { m: null, list: [], sel: 0, tab: 'all' }, CF = { m: null, bi: 0 };
     const frag = (m, i) => 'C' + (m.atoms[i].h ? 'H' + (m.atoms[i].h > 1 ? m.atoms[i].h : '') : '');
@@ -1406,33 +1698,43 @@
     function drawRx() {
       const { m, list, sel, tab } = RXS; let h = '';
       if (list.length > 1 && ['all', 'halogen', 'water', 'redox'].includes(tab)) h += `<div class="flex flex-wrap gap-2 items-center mb-3"><span class="text-xs text-slate-400">Reacting \u03c0 bond (additions / hydrogenation):</span>${list.map((b, i) => chipBtn(i === sel, frag(m, b.a) + (b.o === 2 ? '=' : '\u2261') + frag(m, b.b), `setRx(${i})`)).join('')}</div>`;
-      h += `<div class="flex flex-wrap gap-2 mb-4">${[['all', 'All reactions'], ['halogen', 'Halogen additions'], ['water', 'Water additions'], ['subst', 'Br\u2082 / NBS substitution'], ['snE', 'SN1 / SN2 / E1 / E2'], ['redox', 'Oxidation & reduction'], ['carbonyl', 'Carbonyl & acyl'], ['arom', 'Aromatic (EAS)']].map(([t, l]) => chipBtn(t === tab, l, `setRx(undefined,'${t}')`)).join('')}</div>`;
+      h += `<div class="flex flex-wrap gap-2 mb-4">${[['all', 'All reactions'], ['halogen', 'Halogen additions'], ['water', 'Water additions'], ['subst', 'Br\u2082 / NBS substitution'], ['snE', 'SN1 / SN2 / E1 / E2'], ['redox', 'Oxidation & reduction'], ['carbonyl', 'Carbonyl & acyl'], ['arom', 'Aromatic (EAS)'], ['radical', 'Radicals'], ['rearr', 'Carbocation shifts (H / CH\u2083)'], ['alkyne', 'Alkynes'], ['ozone', 'Ozone (O\u2083)'], ['grignard', 'Grignard']].map(([t, l]) => chipBtn(t === tab, l, `setRx(undefined,'${t}')`)).join('')}</div>`;
       let rs = [];
       if (list.length) rs = reactionsFull(m, list[Math.min(sel, list.length - 1)]);
-      rs = rs.concat(substReactions(m), familyReactions(m)).filter(r => tab === 'all' || r.tags.includes(tab));
+      rs = rs.concat(substReactions(m), familyReactions(m), rearrCards(m), tab === 'radical' ? radicalCards(m) : []);
+      const alkyneName = /alkyne|Partial hydrogenation|Dissolving-metal|Acetylide|Deprotonation \(acetylide|\(1 equiv\)|\(2 equiv\)|\(excess\)|enol|Double dehydrohalogenation/;
+      rs.forEach(r => { if (alkyneName.test(r.name) || (piBonds(m).some(b => b.o === 3) && /^(Catalytic hydrogenation|Hydroboration|Ozonolysis|Oxidative cleavage|HBr \+ peroxides)/.test(r.name))) r.tags = [...(r.tags || []), 'alkyne']; });
+      rs = rs.filter(r => tab === 'all' || r.tags.includes(tab));
+      if (tab === 'alkyne' || tab === 'ozone') { const alk = piBonds(m).some(b => b.o === 3); rs = rs.concat([]); }
+      if (tab === 'alkyne') h += '<p class="text-xs text-slate-300 mb-2"><b class="text-amber-300">Alkynes in one table.</b> Terminal alkyne C\u2013H is acidic (pKa \u2248 25). Adding to the C\u2261C: H\u2082, Pd/C \u2192 alkane \u00b7 H\u2082, Lindlar \u2192 cis alkene \u00b7 Na, NH\u2083(l) \u2192 trans alkene \u00b7 X\u2082 (1 equiv) \u2192 trans dihaloalkene; (2 equiv) \u2192 tetrahalide \u00b7 HX (1 equiv) \u2192 vinyl halide, (2 equiv) \u2192 geminal dihalide \u00b7 HBr, ROOR \u2192 anti-Markovnikov vinyl bromide \u00b7 H\u2082O, HgSO\u2084, H\u2082SO\u2084 \u2192 ketone (Markovnikov, via enol) \u00b7 Sia\u2082BH, then H\u2082O\u2082/NaOH \u2192 aldehyde (anti-Markovnikov) \u00b7 NaNH\u2082, then RX \u2192 longer alkyne \u00b7 O\u2083 (or hot KMnO\u2084), then H\u2082O \u2192 two carboxylic acids \u00b7 2 NaNH\u2082 on a vicinal / geminal dihalide \u2192 alkyne. Pick an alkyne such as 1-butyne, 2-butyne, propyne or 1-hexyne, or a dihalide such as 1,2-dibromopropane.</p>';
+      if (tab === 'grignard') h += '<p class="text-xs text-slate-300 mb-2"><b class="text-amber-300">Grignard reagents (R\u2013MgX).</b> Made from R\u2013X + Mg in dry ether or THF; R is a carbanion-like nucleophile <i>and</i> a very strong base (conjugate acid pKa \u2248 50). With formaldehyde \u2192 1\u00b0 alcohol; aldehyde \u2192 2\u00b0 alcohol; ketone \u2192 3\u00b0 alcohol; ester or acyl chloride (2 equiv) \u2192 3\u00b0 alcohol with two identical R; CO\u2082 \u2192 carboxylic acid; epoxide \u2192 alcohol (less hindered carbon); nitrile \u2192 ketone. Any acidic H (O\u2013H, N\u2013H, \u2261C\u2013H, COOH) destroys the reagent. Enter an alcohol (for example 2-butanol or 3-methyl-3-pentanol) to see every Grignard disconnection (retrosynthesis).</p>';
+      if (tab === 'ozone') h += '<p class="text-xs text-slate-300 mb-2"><b class="text-amber-300">Ozone (O\u2083).</b> Ozone adds to C=C (and more slowly to C\u2261C) and cuts it completely. The work-up decides what you get: Me\u2082S or Zn / H\u2082O (reductive) \u2192 aldehydes and ketones; H\u2082O\u2082 (oxidative) \u2192 carboxylic acids and ketones (=CH\u2082 \u2192 CO\u2082); NaBH\u2084 \u2192 alcohols. An alkyne gives carboxylic acids. Benzene rings are not cleaved under these conditions.</p>';
+      if (tab === 'rearr') h += '<p class="text-xs text-slate-300 mb-3"><b class="text-amber-300">Hydride and methyl shifts.</b> A carbocation can rearrange by a <b>1,2-hydride shift</b> (an H moves, with its bonding pair, to the neighbouring cationic carbon) or a <b>1,2-methyl shift</b> (a CH\u2083 group moves the same way) when this gives a more stable cation: methyl &lt; primary &lt; secondary &lt; tertiary (and allylic / benzylic, or next to O or N). They happen only when a free carbocation forms (HX or H\u2083O\u207a additions to alkenes, alcohol + HBr or dehydration, SN1 / E1) and never in SN2, E2, bromonium (Br\u2082), oxymercuration or hydroboration. Examples that rearrange: <a href="#" class="text-indigo-300 underline" onclick="searchMolecule(\'3-methyl-1-butene\');setRx(undefined,\'rearr\');return false">3-methyl-1-butene</a> (hydride shift), <a href="#" class="text-indigo-300 underline" onclick="searchMolecule(\'3,3-dimethyl-1-butene\');setRx(undefined,\'rearr\');return false">3,3-dimethyl-1-butene</a> (methyl shift), <a href="#" class="text-indigo-300 underline" onclick="searchMolecule(\'3-methyl-2-butanol\');setRx(undefined,\'rearr\');return false">3-methyl-2-butanol</a>, <a href="#" class="text-indigo-300 underline" onclick="searchMolecule(\'3,3-dimethyl-2-butanol\');setRx(undefined,\'rearr\');return false">3,3-dimethyl-2-butanol</a>, <a href="#" class="text-indigo-300 underline" onclick="searchMolecule(\'2-bromo-3-methylbutane\');setRx(undefined,\'rearr\');return false">2-bromo-3-methylbutane</a>. For any alkene, alcohol or alkyl halide the cards below show the carbocation and every shift that was checked, even when no shift happens.</p>';
+      if (tab === 'rearr' && !rs.length) h += '<p class="text-sm text-slate-300">This molecule has no alkene, alcohol or alkyl halide, so no carbocation forms and there is nothing to shift. Try one of the examples above.</p>';
+      if (tab === 'radical') h += '<p class="text-xs text-slate-300 mb-3"><b class="text-amber-300">Which molecules form radicals?</b> A radical forms where a bond breaks evenly or an H is pulled off: (1) very weak bonds such as O\u2013O in peroxides (35\u201350 kcal/mol), Br\u2013Br (46) and Cl\u2013Cl (58); (2) the weakest C\u2013H bonds of a molecule, which give the most stable radicals: allylic / benzylic (88\u201390) &lt; tertiary (96.5) &lt; secondary (98.5) &lt; primary (101) &lt; methyl (105). Aryl, vinylic and alkynyl C\u2013H bonds (111\u2013133) are strong and not radical-prone. The cards below show every radical this molecule can form, with a \u2022 on the carbon that carries the unpaired electron.</p>';
       if (!rs.length) h += '<p class="text-sm text-slate-300">No reaction of this family applies to this molecule. Each family needs a particular group: C=C / C\u2261C (additions, hydrogenation), alkyl halide or alcohol (SN/E, oxidation), carbonyl (reduction, Grignard, aldol, acyl chemistry), benzene ring (EAS). Try 2-bromobutane, 2-butanol, 2-butanone, ethyl acetate, toluene or 2-methyl-2-butene.</p>';
       else h += '<div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">' + rs.map(rxCard).join('') + '</div>';
       h += '<p class="text-[11px] text-slate-500 mt-4">Each reaction is shown on one reactive site of the molecule (the most common textbook outcome). Stereochemistry (R/S, E/Z) is described in words, not drawn. Br is drawn for halogens; Cl and I behave analogously. Reagents are typical textbook conditions.</p>';
       $('rxnBody').innerHTML = h;
     }
-    const nmLine = r => [[r.minor ? 'Major' : 'Product', r.product], ['Minor', r.minor], ['Co-product', r.co]].filter(x => x[1]).map(([l, p]) => { const n = iupacName(p); return n ? `${l}: <span class="text-indigo-300">${n}</span>` : ''; }).filter(Boolean).join('<br>');
+    const nmLine = r => r.noName ? '' : [[r.minor ? 'Major' : 'Product', r.product], ['Minor', r.minor], ['Co-product', r.co]].filter(x => x[1]).map(([l, p]) => { const n = p.atoms.some(a => a.rad || (a.charge && a.el === 'C')) ? null : iupacName(p); return n ? `${l}: <span class="text-indigo-300">${n}</span>` : ''; }).filter(Boolean).join('<br>');
     function mechHtml(r) {
       const st = mechSteps(r, iupacName(RXS.m) || 'the substrate', iupacName(r.product) || 'the product', r.minor ? iupacName(r.minor) : null);
       if (!st) return '';
-      return `<details class="mt-2 bg-slate-950/60 border border-slate-700 rounded-lg p-2"><summary class="cursor-pointer text-xs font-semibold text-indigo-300">Show full mechanism (${st.length} step${st.length > 1 ? 's' : ''})</summary><ol class="mt-2 space-y-2 text-xs text-slate-300 list-none">${st.map((s, i) => `<li><span class="font-semibold text-white">${i + 1}. ${s[0]}.</span> ${s[1]}</li>`).join('')}</ol></details>`;
+      return `<details class="mt-2 bg-slate-950/60 border border-slate-700 rounded-lg p-2"><summary class="cursor-pointer text-xs font-semibold text-indigo-300">Show full mechanism (${st.length} step${st.length > 1 ? 's' : ''})</summary><ol class="mt-2 space-y-2 text-xs text-slate-300 list-none">${st.map((s, i) => `<li><span class="font-semibold text-white">${i + 1}. ${s[0]}.</span> ${s[1]}${r.stepImgs && r.stepImgs[i] ? '<div class="bg-white rounded p-1 w-36 mt-1">' + mini(r.stepImgs[i]) + '<p class="text-[10px] text-slate-600 px-1">radical formed (\u2022 = unpaired electron)</p></div>' : ''}</li>`).join('')}</ol></details>`;
     }
     function rxCard(r) {
       const open = "this.closest('.rxcard').querySelector('details')";
       const box = (p, t, c) => `<div class="bg-white rounded-lg p-1 relative cursor-pointer" title="Click for the full mechanism" onclick="const d=${open}; if(d) d.open=true"><span class="absolute top-1 left-1 px-1.5 py-0.5 rounded text-[10px] font-semibold ${c}">${t}</span>${mini(p)}</div>`;
-      const second = r.minor ? box(r.minor, 'Minor', 'bg-rose-100 text-rose-700') : r.co ? box(r.co, 'Co-product', 'bg-sky-100 text-sky-700') : '';
-      const prods = second ? `<div class="grid grid-cols-2 gap-2">${box(r.product, r.minor ? 'Major' : 'Product', r.minor ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-600')}${second}</div>` : box(r.product, r.tie ? 'Both regioisomers \u2248 equal' : 'Product', 'bg-slate-100 text-slate-600');
+      const second = r.minor ? box(r.minor, r.lab ? r.lab[1] : 'Minor', 'bg-rose-100 text-rose-700') : r.co ? box(r.co, 'Co-product', 'bg-sky-100 text-sky-700') : '';
+      const prods = second ? `<div class="grid grid-cols-2 gap-2">${box(r.product, r.minor ? (r.lab ? r.lab[0] : 'Major') : 'Product', r.minor ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-600')}${second}</div>` : box(r.product, r.isRadical ? 'Radical \u2022' : r.isCation ? 'Carbocation +' : r.isAnion ? 'Anion \u2212' : (r.tie ? 'Both regioisomers \u2248 equal' : 'Product'), r.isRadical ? 'bg-amber-100 text-amber-700' : 'bg-slate-100 text-slate-600');
       const gs = detectGroups(r.product).map(g => bdg(g, 'border-amber-500/30 text-amber-300 bg-amber-500/10')).join(' ');
       return `<div class="rxcard bg-slate-900/60 border border-slate-800 rounded-xl p-4 space-y-2">
         <h4 class="text-sm font-semibold text-white">${r.name}</h4>
         <p class="font-mono text-xs text-indigo-300">${r.reagents}</p>${prods}
         <p class="text-xs text-slate-400">${nmLine(r)}</p>
         <div class="flex flex-wrap gap-1.5">${bdg(r.regio, 'border-emerald-500/30 text-emerald-300 bg-emerald-500/10')}${bdg(r.stereo, 'border-sky-500/30 text-sky-300 bg-sky-500/10')}${bdg(r.mech, 'border-slate-600 text-slate-300')}</div>
-        <p class="text-xs text-slate-300">${r.minor ? 'Major' : 'Product'}: <span class="font-mono text-emerald-400">${hillFormula(r.product)}</span> \u00b7 ${molWeight(r.product).toFixed(2)} g/mol ${gs ? '<br><span class="inline-block mt-1">' + gs + '</span>' : ''}</p>
+        <p class="text-xs text-slate-300">${r.minor ? 'Major' : 'Product'}: <span class="font-mono text-emerald-400">${hillFormula(r.product)}${r.isRadical ? '\u2022' : ''}${r.isCation ? '\u207a' : ''}</span> \u00b7 ${molWeight(r.product).toFixed(2)} g/mol ${gs ? '<br><span class="inline-block mt-1">' + gs + '</span>' : ''}</p>
         <p class="text-xs ${r.by ? 'text-amber-300' : 'text-slate-500'}"><span class="font-semibold">Also formed:</span> ${r.by || 'no stoichiometric by-product (catalyst / reagent is regenerated)'}</p>
         <p class="text-xs text-slate-400">${r.notes}</p>${mechHtml(r)}</div>`;
     }
@@ -1528,7 +1830,7 @@
       if (has(/hgso4/)) add(['hydration'], 'HgSO\u2084', 'Hg\u00b2\u207a-catalysed hydration of an alkyne: water adds, then keto\u2013enol tautomerism gives a carbonyl.');
       if (X2 && has(/h2o|water/) && !has(/h2so4/)) add(['halohydrin'], 'X\u2082 in water', 'Halogen in water: a halonium ion forms and <b>water</b> (the solvent) opens it, so the product has both X and OH.');
       if (has(/febr3|fecl3/)) add(['aromatic bromination'], 'Br\u2082 / FeBr\u2083', 'FeBr\u2083 polarises Br\u2082 into an electrophile that substitutes an aromatic H (electrophilic aromatic substitution).');
-      if (X2 && hv) add(['radical bromination'], 'X\u2082, h\u03bd', 'Light splits X\u2082 into radicals: a <b>radical chain</b> that replaces an sp\u00b3 C\u2013H with C\u2013X. Bromine is far more selective than chlorine.');
+      if (X2 && hv) add(has(/cl2|chlorine/) && !has(/br2|bromine/) ? ['radical chlorination'] : ['radical bromination'], 'X\u2082, h\u03bd', 'Light splits X\u2082 into radicals: a <b>radical chain</b> that replaces an sp\u00b3 C\u2013H with C\u2013X. Bromine is far more selective than chlorine.');
       if (X2 && has(/h\+|acetic acid|ch3cooh|ketone|aldehyde|alpha|\u03b1/)) add(['~bromination of a ketone'], 'Br\u2082, H\u207a', 'Under acid, a ketone/aldehyde enolises and the enol attacks Br\u2082 at the \u03b1-carbon.');
       if (X2) add(['halogenation'], 'Br\u2082 / Cl\u2082', 'Br\u2082 or Cl\u2082 adds across a C=C or C\u2261C through a cyclic halonium ion: <b>anti</b> addition of two halogens.');
       if (has(/\bhbr\b|\bhcl\b|\bhi\b|\bhx\b|hydrohalogen/)) add(['hydrohalogenation', '~alkyl bromide', '~alkyl chloride'], 'HX', 'HX is a strong acid: H\u207a is the electrophile (it adds first) and X\u207b the nucleophile (it adds second).');
@@ -1537,7 +1839,7 @@
       if (has(/h3o\+|h2so4|hydration|dilute acid/)) add(['acid-catalysed hydration', 'hydration'], 'H\u2083O\u207a / dilute H\u2082SO\u2084', 'Aqueous acid adds water across a C=C via a carbocation.');
       if (has(/pcc|dess|jones|cro3|k2cr2o7|na2cr2o7|kmno4|oxidi/)) add(has(/jones|cro3|kmno4|k2cr2o7|na2cr2o7/) ? ['oxidation to carboxylic', 'oxidation to ketone', 'oxidation to aldehyde'] : ['oxidation to aldehyde', 'oxidation to ketone'], 'oxidant', 'Chromium/permanganate oxidants remove H\u2019s from the carbinol carbon. Mild PCC (no water) stops at the aldehyde; Jones/KMnO\u2084 in water goes on to the acid.');
       if (has(/nabh4|lialh4|\blah\b|hydride|reduc/)) add(['hydride reduction', 'reduction to 1', 'ester reduction', 'amide reduction'], 'NaBH\u2084 / LiAlH\u2084', 'These donate H\u207b to a carbonyl carbon. NaBH\u2084 only reduces aldehydes/ketones; LiAlH\u2084 also reduces acids, esters and amides.');
-      if (has(/grignard|mgbr|mgcl|rmgx/)) add(['grignard addition', 'grignard with an ester'], 'Grignard reagent', 'R\u2013MgX is a carbon nucleophile (carbanion-like) and a strong base: it attacks carbonyl carbons.');
+      if (has(/grignard|mgbr|mgcl|rmgx/)) add(['grignard'], 'Grignard reagent', 'R\u2013MgX is a carbon nucleophile (carbanion-like) and a strong base: it attacks carbonyl carbons.');
       if (has(/nacn|kcn|cyanide/)) add(['sn2 with cyanide'], 'NaCN', 'Cyanide is a good nucleophile: backside attack at carbon (SN2) with inversion.');
       if (has(/williamson|naome|alkoxide/)) add(['williamson'], 'RO\u207b Na\u207a', 'An alkoxide is both a nucleophile and a base. With a 1\u00b0 halide it substitutes (SN2).');
       if (has(/naoet|kotbu|\bkoh\b|e2\b|strong base|elimination/)) add(['e2 elimination'], 'strong base', 'A strong base removes an H on the carbon next to the leaving group (E2). Think Zaitsev vs Hofmann.');
@@ -1545,6 +1847,13 @@
       if (has(/lindlar/)) add(['partial hydrogenation'], 'H\u2082, Lindlar', 'Poisoned catalyst: an alkyne stops at the cis alkene.');
       if (has(/na\b.*nh3/)) add(['dissolving-metal'], 'Na, NH\u2083', 'Dissolving-metal reduction of an alkyne gives the trans alkene.');
       if (has(/h2\b.*(pd|pt|ni)|hydrogenation/)) add(['catalytic hydrogenation'], 'H\u2082, Pd/C', 'Metal-catalysed addition of H\u2082 across C=C / C\u2261C: both H\u2019s add to the same face (syn).');
+      if (has(/mcpba|peroxy ?acid|epoxid/)) add(['epoxidation'], 'mCPBA', 'A peroxy acid transfers one O to the C=C in a single concerted step (syn).');
+      if (has(/oso4|osmium|dihydroxyl/)) add(['syn-dihydroxylation'], 'OsO\u2084', 'Osmium tetroxide adds two OH groups to the same face of a C=C.');
+      if (has(/\bo3\b|ozon/)) add(has(/h2o2|oxidative/) ? ['ozonolysis (oxidative', 'ozonolysis of an alkyne'] : has(/nabh4/) ? ['ozonolysis (nabh4'] : ['ozonolysis (reductive', 'ozonolysis of an alkyne'], 'O\u2083 then work-up', 'Ozone cuts the C=C (or C\u2261C) completely. The work-up decides the products: Me\u2082S/Zn \u2192 aldehydes and ketones; H\u2082O\u2082 \u2192 carboxylic acids; NaBH\u2084 \u2192 alcohols; an alkyne gives carboxylic acids.');
+      if (has(/kmno4/) && has(/hot|heat|cleav|conc/)) add(['oxidative cleavage'], 'hot KMnO\u2084', 'Hot concentrated permanganate cleaves C=C / C\u2261C and oxidises everything to carboxylic acids (and ketones).');
+      if (has(/polymeri/)) add(['radical chain polymerisation'], 'initiator', 'A radical initiator starts a chain: the radical adds to the monomer\u2019s CH\u2082 end again and again.');
+      if (has(/nanh2|acetylide/)) add(has(/ch3br|ch3i|ch3ch2br|alkyl halide|\brx\b/) ? ['acetylide alkylation'] : ['double dehydrohalogenation', 'deprotonation (acetylide'], 'NaNH\u2082', 'Amide ion is a very strong base (conjugate acid pKa 38): it removes the terminal alkyne H (pKa 25) or does two E2 steps on a dihalide; with RX added, the acetylide then attacks it (SN2).');
+      if (has(/hydride shift|methyl shift|rearrang|1,2-shift|carbocation shift/)) add(['carbocation rearrangement'], 'carbocation rearrangement', 'A 1,2-shift moves an H (hydride) or CH\u2083 with its bonding pair to the neighbouring carbocation when that gives a more stable cation (2\u00b0 \u2192 3\u00b0).');
       if (has(/hno3|nitration/)) add(['nitration'], 'HNO\u2083 / H\u2082SO\u2084', 'The acids make the nitronium ion NO\u2082\u207a, an electrophile that substitutes an aromatic H.');
       if (has(/alcl3/)) add(has(/cocl|acyl|acetyl chloride/) ? ['friedel\u2013crafts acylation'] : ['friedel\u2013crafts alkylation'], 'R\u2013Cl or RCOCl / AlCl\u2083', 'AlCl\u2083 generates a carbocation (alkylation) or an acylium ion (acylation) that substitutes an aromatic H.');
       if (has(/aldol/)) add(has(/heat|\u0394|condens/) ? ['aldol condensation'] : ['aldol addition'], 'base (aldol)', 'Base makes an enolate from the \u03b1-carbon; the enolate attacks a second carbonyl.');
@@ -1582,7 +1891,7 @@
     }
     function hwReactionHints(sub, reag) {
       const m = sub.mol, pb = piBonds(m); let all = [];
-      if (pb.length) all = all.concat(reactionsFull(m, pb[0])); all = all.concat(substReactions(m), familyReactions(m));
+      if (pb.length) all = all.concat(reactionsFull(m, pb[0])); all = all.concat(substReactions(m), familyReactions(m), rearrCards(m));
       let chosen = null, kw = null;
       outer: for (const k of reag) for (const f of k.frags) { const r = all.find(x => matchName(x.name, f)); if (r) { chosen = r; kw = k; break outer; } }
       const S = nmOf(m), gs = detectGroups(m), grp = gs.length ? gs.join(', ') : 'no common functional group (a saturated hydrocarbon)';
@@ -1600,12 +1909,44 @@
       const answer = `<p class="text-xs text-white mb-2"><b>${chosen.name}</b> \u00b7 <span class="font-mono text-indigo-300">${chosen.reagents}</span></p><div class="grid grid-cols-${Math.min(3, prods.length)} gap-2">${prods.join('')}</div><p class="text-xs text-slate-300 mt-2">${nmLine(chosen)}</p><p class="text-xs ${chosen.by ? 'text-amber-300' : 'text-slate-400'} mt-1"><b>Also formed:</b> ${chosen.by || 'no stoichiometric by-product'}</p><p class="text-xs text-slate-400 mt-1">${chosen.notes}</p><ol class="mt-2 space-y-1 text-xs text-slate-300 list-none">${st2.map((s, i) => `<li><b class="text-white">${i + 1}. ${s[0]}.</b> ${s[1]}</li>`).join('')}</ol>`;
       return { title: S + ' + ' + kw.label, hints, answer };
     }
-    function hwBuild(text) {
+    // Hebrew names of common compounds, appended to the question as English so the built-in hints can find the molecule
+    const HEBNAMES = [['ציקלוהקסאן', 'cyclohexane'], ['ציקלופרופאן', 'cyclopropane'], ['ציקלובוטאן', 'cyclobutane'], ['ציקלופנטאן', 'cyclopentane'], ['איזובוטאן', 'isobutane'], ['איזופנטאן', '2-methylbutane'], ['מתילציקלוהקסאן', 'methylcyclohexane'], ['חומצה אצטית', 'acetic acid'], ['מתאן', 'methane'], ['אתאן', 'ethane'], ['פרופאן', 'propane'], ['בוטאן', 'butane'], ['פנטאן', 'pentane'], ['הקסאן', 'hexane'], ['הפטאן', 'heptane'], ['אוקטאן', 'octane'], ['אתנול', 'ethanol'], ['מתנול', 'methanol'], ['פרופנול', 'propan-1-ol'], ['בנזן', 'benzene'], ['טולואן', 'toluene'], ['אצטון', 'acetone'], ['אתילן', 'ethene'], ['פרופן', 'propene'], ['בוטן', 'but-1-ene'], ['אצטילן', 'ethyne'], ['פנול', 'phenol'], ['אניליין', 'aniline'], ['דיכלורואתאן', '1,2-dichloroethane'], ['כלורואתאן', 'chloroethane']];
+    function hebToEnglish(t) { let w = t, add = []; HEBNAMES.slice().sort((a, b) => b[0].length - a[0].length).forEach(([he, en]) => { if (w.includes(he)) { add.push(en); w = w.split(he).join(' '); } }); return add.length ? t + ' ' + add.join(' ') : t; }
+    function hwConformationHints(sub, low, text) {
+      const sys = iupacName(sub.mol); let m = sub.mol; if (sys) { try { m = parseName(sys).mol; } catch (e) { m = sub.mol; } }
+      const adj = neighbors(m), nb = newmanBonds(m), ring = ringOf(m), S = sys || sub.label, panel = (svg, cap) => `<div class="bg-white rounded-lg p-1">${svg}<p class="text-[11px] text-slate-700 px-1 pb-1">${cap}</p></div>`;
+      if (/chair|boat/.test(low) && ring && ring.length === 6) {
+        const set = new Set(ring), subs = []; ring.forEach(i => adj[i].forEach(n => { if (!set.has(n.j)) subs.push(branchInfo(m, adj, n.j, i, set)); }));
+        const mono = subs.length === 1 && !subs[0].bridged ? subs[0] : null;
+        const hints = [
+          { t: 'Draw the chair skeleton', h: 'Draw six carbons zig-zagging: the left-hand carbon points down, the right-hand carbon points up, and carbons alternate up / down in between. Opposite bonds in the ring must be parallel.' },
+          { t: 'Axial and equatorial', h: 'On each ring carbon one bond is <b>axial</b> (vertical, alternating up/down around the ring) and one is <b>equatorial</b> (roughly along the ring, slightly tilted opposite to the axial one).' },
+          { t: 'Place the substituents', h: mono ? `You have one substituent (<b>${mono.label}</b>). A ring flip turns every axial bond equatorial and vice versa, so draw the chair twice: once with it equatorial, once with it axial.` : `Substituents here: ${subs.map(q => q.label).join(', ') || 'none'}. Decide for each group whether it is up or down (cis/trans), then give it the axial or equatorial position that matches in each chair.` },
+          { t: 'Which chair is better?', h: 'Axial groups suffer 1,3-diaxial interactions with the two axial H atoms on the same side. The conformer with the bulkiest groups equatorial is usually more stable (A-values: CH\u2083 \u2248 1.7, Et \u2248 1.8, iPr \u2248 2.2, tBu > 4.5 kcal/mol).' }];
+        return { title: S + ' (chair conformations)', hints, answer: `<div class="grid grid-cols-3 gap-2">${mono ? panel(ringSVG('chair', mono.label), mono.label + ' equatorial (favoured)') + panel(ringSVG('flip', mono.label), mono.label + ' axial (ring-flipped)') : panel(ringSVG('chair', null), 'chair: blue axial, green equatorial') + ''}${panel(ringSVG('boat', null), 'boat (\u2248 6.9 kcal/mol above the chair)')}</div>` };
+      }
+      if (!nb.length) return { title: S, hints: [{ t: 'Is there a rotatable bond?', h: 'A Newman projection looks along a C\u2013C single bond between two sp\u00b3 carbons. This molecule has no such acyclic bond (double bonds and ring bonds cannot rotate freely). Check which bond your question means.' }], answer: '<p class="text-xs text-slate-300">No acyclic sp\u00b3\u2013sp\u00b3 C\u2013C bond was found in this molecule.</p>' };
+      let b = nb[Math.floor(nb.length / 2)]; const mm = /c\s*(\d+)\s*(?:[-\u2013\u2014\u2212]|to|and)\s*c?\s*(\d+)/i.exec(text);
+      if (mm) { const x = +mm[1] - 1, y = +mm[2] - 1, f = nb.find(q => (q.a === x && q.b === y) || (q.a === y && q.b === x)); if (f) b = f; }
+      const F = subsOf(m, adj, b.a, b.b), Bk = subsOf(m, adj, b.b, b.a), fl = F.map(g => g.label).join(', '), bl = Bk.map(g => g.label).join(', '), allH = [...F, ...Bk].every(g => g.label === 'H');
+      const FA = [90, 210, 330], st = [[270, 30, 150], [150, 270, 30], [90, 210, 330]], ca = 'C' + (b.a + 1), cb = 'C' + (b.b + 1);
+      const hints = [
+        { t: 'Choose the viewing direction', h: `Look along the <b>${ca}\u2013${cb}</b> bond (I assumed this one; if your question names another bond, write it like C2-C3). The <b>front</b> carbon is ${ca}: its three bonds meet at the centre of the circle. The <b>back</b> carbon is ${cb}: its bonds start at the edge of the circle.` },
+        { t: 'List the groups on each carbon', h: `Front carbon ${ca} carries: <b>${fl}</b>. Back carbon ${cb} carries: <b>${bl}</b>. Each sp\u00b3 carbon has three groups besides the bond you look along (count the hydrogens too).` },
+        { t: 'Draw the circle and the front groups', h: 'Draw a circle. From its centre draw three lines at 120\u00b0 (for example at 12, 4 and 8 o\u2019clock) and label them with the front groups. Put the largest group at the top.' },
+        { t: 'Place the back groups', h: '<b>Staggered</b>: the back groups sit between the front ones (offset by 60\u00b0, at 2, 6 and 10 o\u2019clock). <b>Eclipsed</b>: each back group is directly behind a front group (0\u00b0 offset). Draw the back lines starting at the edge of the circle.' }];
+      if (!allH) { hints.push({ t: 'Anti or gauche?', h: 'In a staggered conformation, if the two largest groups are 180\u00b0 apart it is <b>anti</b>; if they are 60\u00b0 apart it is <b>gauche</b>. Rotating the back carbon by 60\u00b0 steps goes anti \u2192 eclipsed \u2192 gauche \u2192 eclipsed \u2026'}); hints.push({ t: 'Rank the energies', h: 'Anti is lowest (least steric strain), then gauche (about +0.9 kcal/mol for CH\u2083/CH\u2083 in butane), then eclipsed (torsional strain, about +3.6 kcal/mol with CH\u2083/H and +4.5\u20136 with CH\u2083/CH\u2083 eclipsed). Which conformation do you expect to be most populated?' }); }
+      else hints.push({ t: 'Rank the energies', h: 'All groups are H, so staggered is the minimum and eclipsed is about +2.9 kcal/mol higher (pure torsional strain). Draw both.' });
+      return { title: S + ` along ${ca}\u2013${cb} (Newman)`, hints, answer: `<div class="grid grid-cols-${allH ? 2 : 3} gap-2">` + (allH ? panel(newmanSVG(F, Bk, FA, st[0]), 'staggered (lowest energy)') + panel(newmanSVG(F, Bk, FA, st[2]), 'eclipsed (+2.9 kcal/mol)') : panel(newmanSVG(F, Bk, FA, st[0]), 'staggered, anti') + panel(newmanSVG(F, Bk, FA, st[1]), 'staggered, gauche') + panel(newmanSVG(F, Bk, FA, st[2]), 'eclipsed (largest groups eclipsed)')) + `</div><p class="text-xs text-slate-300 mt-2">Looking along ${ca}\u2013${cb}: front ${fl}; back ${bl}. Bold lines = front carbon, grey lines = back carbon.</p>` };
+    }
+    function hwBuild(text0) {
+      const text = hebToEnglish(text0);
       const t = text.trim(); if (!t) return { err: 'Type or paste your question first (or upload a molecule file).' };
-      const HEB = [[/\u05d4\u05d9\u05d3\u05e8\u05d5\u05d2\u05e0\u05e6\u05d9\u05d4/, 'hydrogenation'], [/\u05d4\u05dc\u05d5\u05d2\u05e0\u05e6\u05d9\u05d4/, 'halogenation br2'], [/\u05d4\u05d9\u05d3\u05e8\u05e6\u05d9\u05d4/, 'hydration h3o+'], [/\u05d3\u05d4\u05d9\u05d3\u05e8\u05e6\u05d9\u05d4/, 'dehydration h2so4 heat'], [/\u05d7\u05d9\u05de\u05d5\u05e6\u05df/, 'oxidation pcc'], [/\u05d7\u05d9\u05d6\u05d5\u05e8/, 'reduction nabh4'], [/\u05d2\u05e8\u05d9\u05e0\u05d9\u05d0\u05e8|\u05d2\u05e8\u05d9\u05e0\u05d9\u05d9\u05e8/, 'grignard'], [/\u05d0\u05dc\u05d3\u05d5\u05dc/, 'aldol'], [/\u05d0\u05e1\u05d8\u05e8\u05d9\u05e4\u05d9\u05e7\u05e6\u05d9\u05d4/, 'fischer esterification'], [/\u05e0\u05d9\u05d8\u05e8\u05e6\u05d9\u05d4/, 'nitration hno3']];
+      const HEB = [[/\u05d0\u05d5\u05d6\u05d5\u05df/, 'ozonolysis o3'], [/\u05d0\u05dc\u05e7\u05d9\u05df/, 'alkyne'], [/\u05d4\u05d9\u05e1\u05d8|\u05d4\u05d9\u05d3\u05e8\u05d9\u05d3|\u05d4\u05e1\u05d3\u05e8\u05d5\u05df/, 'rearrangement hydride shift'], [/\u05e0\u05d9\u05d5\u05de\u05df/, 'newman'], [/\u05e7\u05d5\u05e0\u05e4\u05d5\u05e8\u05de/, 'conformation'], [/\u05db\u05d9\u05e1\u05d0/, 'chair'], [/\u05de\u05d3\u05d5\u05e8\u05d2/, 'staggered'], [/\u05de\u05d5\u05e1\u05ea\u05e8/, 'eclipsed'], [/\u05d4\u05d9\u05d3\u05e8\u05d5\u05d2\u05e0\u05e6\u05d9\u05d4/, 'hydrogenation'], [/\u05d4\u05dc\u05d5\u05d2\u05e0\u05e6\u05d9\u05d4/, 'halogenation br2'], [/\u05d4\u05d9\u05d3\u05e8\u05e6\u05d9\u05d4/, 'hydration h3o+'], [/\u05d3\u05d4\u05d9\u05d3\u05e8\u05e6\u05d9\u05d4/, 'dehydration h2so4 heat'], [/\u05d7\u05d9\u05de\u05d5\u05e6\u05df/, 'oxidation pcc'], [/\u05d7\u05d9\u05d6\u05d5\u05e8/, 'reduction nabh4'], [/\u05d2\u05e8\u05d9\u05e0\u05d9\u05d0\u05e8|\u05d2\u05e8\u05d9\u05e0\u05d9\u05d9\u05e8/, 'grignard'], [/\u05d0\u05dc\u05d3\u05d5\u05dc/, 'aldol'], [/\u05d0\u05e1\u05d8\u05e8\u05d9\u05e4\u05d9\u05e7\u05e6\u05d9\u05d4/, 'fischer esterification'], [/\u05e0\u05d9\u05d8\u05e8\u05e6\u05d9\u05d4/, 'nitration hno3']];
       const low = (t + ' ' + HEB.filter(h => h[0].test(t)).map(h => h[1]).join(' ')).toLowerCase().replace(/\u2082/g, '2').replace(/\u2083/g, '3').replace(/\u2084/g, '4').replace(/\u2081/g, '1');
       const sub = findSubstrate(t);
       if (!sub) return { err: 'I could not find a molecule in your text. Include its name (for example 2-methyl-2-butene), a SMILES string, or upload a .mol / .smi file. For reaction questions also type the reagents (for example HBr, ROOR).' };
+      if (/newman|conformation|staggered|eclipsed|gauche|rotamer|chair|boat/.test(low) && !/\b(product|react)/.test(low)) return hwConformationHints(sub, low, t);
       const reag = hwReagents(low);
       if (reag.length) return hwReactionHints(sub, reag);
       if (/product|react|reaction|mechanism|treated|yield|happens|predict|major/.test(low) && !/draw|structure of/.test(low)) {
@@ -1662,11 +2003,11 @@ Rules:
         else { blobs = [f]; note.textContent = 'Picture added.'; }
         HWP.pages = blobs;
         blobs.forEach(b => { const im = document.createElement('img'); im.src = URL.createObjectURL(b); im.className = 'h-24 rounded border border-slate-700'; th.appendChild(im); });
-        if (text) { const box = $('hwText'); box.value = (box.value ? box.value + '\n' : '') + text.slice(0, 1200); }
+        if (text) { const box = $('hwText'); box.value = (box.value ? box.value + '\n' : '') + text.slice(0, 1200); try { if (!hwBuild(box.value).err) hwGo(); } catch (e2) { /* the user can press Get hints */ } }
         const s = await getSample(), ok = !!(s && HWP.maxImg);
         $('hwAIbar').classList.toggle('hidden', !ok);
         if (!ok) note.textContent += ' Reading Hebrew pages and drawn structures needs the claude.ai link. Here the built-in hints use any English names, reagents or SMILES found in the text.';
-      } catch (e) { note.textContent = 'Could not read the file: ' + e.message; }
+      } catch (e) { note.textContent = 'Could not read the PDF (' + (e && e.message ? e.message : e) + '). Try a screenshot of the question (PNG or JPG) instead, or paste the text into the box.'; }
     }
     async function hwAI(kind) {
       if (HWP.busy) return; const out = $('hwAI'), sample = await getSample();
@@ -1692,6 +2033,210 @@ Rules:
       rd.readAsText(f);
     }
 
+        // ---------- Study tools: practice questions and the Teacher ----------
+    const rnd = n => Math.floor(Math.random() * n), pickOne = a => a[rnd(a.length)];
+    const shuf = a => { const b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = rnd(i + 1); [b[i], b[j]] = [b[j], b[i]]; } return b; };
+    function allCards(m) { const pb = piBonds(m); let all = []; if (pb.length) all = all.concat(reactionsFull(m, pb[0])); return all.concat(substReactions(m), familyReactions(m), rearrCards(m)); }
+    const STUDY = { tab: 'q', kind: 'mixed', screen: true, q: null, score: 0, tot: 0, streak: 0, topic: null, page: 0, tq: {} };
+    const boxQ = (mol, cap) => `<div class="bg-white rounded-lg p-1">${mini(mol)}${cap ? `<p class="text-[10px] text-slate-700 text-center px-1 pb-1">${cap}</p>` : ''}</div>`;
+    const nameOr = p => iupacName(p) || hillFormula(p);
+    const POOL = ['NaBH4, MeOH', 'H2, Pd/C', 'Br2, h\u03bd', 'conc. H2SO4, heat', 'PCC, CH2Cl2', 'HBr', '1) BH3\u00b7THF  2) H2O2, NaOH', 'mCPBA', 'NaCN, DMSO', 'NaOEt, EtOH, heat', '1) O3  2) Me2S', 'SOCl2, pyridine', 'H2O, cat. H2SO4', 'Br2, FeBr3', 'HNO3, H2SO4', '1) LiAlH4  2) H3O+', 'KMnO4, H3O+, heat', 'NBS, h\u03bd'];
+    const whyOf = r => { const st = mechSteps(r, nameOr(RXQ.m), nameOr(r.product), r.minor ? nameOr(r.minor) : null) || []; return `<p class="text-xs text-white mb-1"><b>${r.name}</b>: ${r.regio}. ${r.stereo !== 'None' ? 'Stereochemistry: ' + r.stereo + '. ' : ''}</p><p class="text-xs text-slate-300 mb-1">${r.notes}</p>` + (st.length ? `<ol class="text-xs text-slate-300 space-y-1 list-none mt-1">${st.map((s, i) => `<li><b class="text-white">${i + 1}. ${s[0]}.</b> ${s[1]}</li>`).join('')}</ol>` : ''); };
+    const RXQ = { m: null };
+    function qFromCards(kind, m) {
+      const cards = allCards(m).filter(r => r.product && !r.isRadical && !r.isCation && !r.isAnion && !r.retro && !/polymerisation/.test(r.name));
+      if (!cards.length) return null; RXQ.m = m; const S = nameOr(m);
+      if (kind === 'major') { const c2 = cards.filter(r => r.minor && molSig(r.minor) !== molSig(r.product)); if (!c2.length) return null; const r = pickOne(c2), o = shuf([{ mol: r.product, ok: true }, { mol: r.minor }]); return { text: `<b>${S}</b> reacts with <span class="font-mono text-indigo-300">${r.reagents}</span>. Which structure is the MAJOR product?`, stem: boxQ(m, S), opts: o.map(x => ({ html: boxQ(x.mol, nameOr(x.mol)), ok: !!x.ok })), why: whyOf(r) }; }
+      if (kind === 'reagent') { const r = pickOne(cards), others = [...new Set(cards.map(c => c.reagents).filter(x => x !== r.reagents))], ds = shuf(others).slice(0, 3); while (ds.length < 3) { const x = pickOne(POOL); if (x !== r.reagents && !ds.includes(x)) ds.push(x); } return { text: `Which reagents convert <b>${S}</b> into the product shown?`, stem: `<div class="flex gap-3 items-center">${boxQ(m, S).replace('class="bg-white', 'class="w-40 bg-white')}<span class="text-slate-400 text-xl">\u2192</span>${boxQ(r.product, nameOr(r.product)).replace('class="bg-white', 'class="w-40 bg-white')}</div>`, opts: shuf([{ t: r.reagents, ok: true }, ...ds.map(t => ({ t }))]).map(x => ({ html: `<span class="font-mono text-xs">${x.t}</span>`, ok: !!x.ok })), why: whyOf(r) }; }
+      const r = pickOne(cards), sig = molSig(r.product), ds = [], seen = new Set([sig]);
+      [r.minor, ...cards.filter(c => c !== r).map(c => c.product)].forEach(p => { if (p && ds.length < 3) { const g = molSig(p); if (!seen.has(g)) { seen.add(g); ds.push(p); } } });
+      if (ds.length < 3) return null;
+      return { text: `<b>${S}</b> reacts with <span class="font-mono text-indigo-300">${r.reagents}</span>. What is ${r.co ? 'one of the products' : 'the major product'}?`, stem: boxQ(m, S).replace('class="bg-white', 'class="w-44 bg-white'), opts: shuf([{ mol: r.product, ok: true }, ...ds.map(p => ({ mol: p }))]).map(x => ({ html: boxQ(x.mol, nameOr(x.mol)), ok: !!x.ok })), why: whyOf(r) };
+    }
+    let CENT = null;
+    function qStereo() {
+      CENT = CENT || LIB.map(e => ({ e, m: parseSMILES(e.smiles) })).filter(x => stereoCenters(x.m).length >= 1 && stereoCenters(x.m).length <= 2);
+      const x = pickOne(CENT), m = x.m, cs = stereoCenters(m), pick0 = cs[0], want = pickOne(['R', 'S']), P = relax(m.atoms.map(a => a.el), m.bonds, 2), sd = stereoDraw(m, P, null, { cfg: { [pick0.c]: want } });
+      sd.tags = []; const svg = draw2D(m, P, false, sd).replace('<svg ', '<svg style="width:100%;max-height:230px" ');
+      const adj = neighbors(m), pri = pick0.rank.map(id => id === -1 ? 'H' : branchInfo(m, adj, id, pick0.c, null).label).join(' > ');
+      return { text: `Assign the configuration (R or S) of the stereocentre${cs.length > 1 ? ' bonded to the substituents listed' : ''} in <b>${x.e.name}</b>${cs.length > 1 ? ' (the first stereocentre; the second is not asked)' : ''}.`, stem: `<div class="bg-white rounded-lg p-1 w-64">${svg}</div>`, opts: [{ html: '(R)', ok: want === 'R' }, { html: '(S)', ok: want === 'S' }], why: `<p class="text-xs text-slate-300">CIP priorities at the stereocentre: <b>${pri}</b>. Put the lowest priority (usually H) at the back (hashed bond = away from you; if it is on a wedge, reverse your answer), then trace 1 \u2192 2 \u2192 3: clockwise = R, anticlockwise = S. Here the answer is <b>(${want})</b>.</p>` };
+    }
+    function qName(m) {
+      const nm = iupacName(m); if (!nm) return null; const hill = hillFormula(m), cc = (hill.match(/^C(\d*)/) || [])[1] || '1';
+      const same = LIB.filter(e => e.formula === hill).map(e => iupacName(parseSMILES(e.smiles)) || e.iupac), near = LIB.filter(e => (e.formula.match(/^C(\d*)/) || [])[1] === cc).map(e => iupacName(parseSMILES(e.smiles)) || e.iupac);
+      const ds = [...new Set([...shuf(same), ...shuf(near)])].filter(n => n !== nm).slice(0, 3); if (ds.length < 3) return null;
+      return { text: 'Give the IUPAC name of this molecule.', stem: boxQ(m).replace('class="bg-white', 'class="w-48 bg-white'), opts: shuf([{ t: nm, ok: true }, ...ds.map(t => ({ t }))]).map(x => ({ html: `<span class="text-xs">${x.t}</span>`, ok: !!x.ok })), why: `<p class="text-xs text-slate-300">Find the longest chain / ring that contains the principal group and the multiple bonds, number it to give the lowest locants (principal group, then multiple bonds, then substituents) and list the substituents alphabetically. Answer: <b>${nm}</b> (${hill}).</p>` };
+    }
+    function newQ() {
+      const kinds = STUDY.kind === 'mixed' ? ['product', 'product', 'reagent', 'major', 'rs', 'name'] : [STUDY.kind];
+      STUDY.q = null;
+      for (let t = 0; t < 60 && !STUDY.q; t++) {
+        const kind = pickOne(kinds); let q = null;
+        try {
+          const m = (STUDY.screen && currentList[curIdx] && t < 20) ? parseSMILES(currentList[curIdx].smiles) : parseSMILES(pickOne(LIB).smiles);
+          q = kind === 'rs' ? qStereo() : kind === 'name' ? qName(m) : qFromCards(kind, m);
+        } catch (e) { q = null; }
+        if (q) { q.kind = kind; q.done = false; STUDY.q = q; }
+      }
+      renderStudy();
+    }
+    function answerQ(i) { const q = STUDY.q; if (!q || q.done) return; q.done = true; q.pick = i; STUDY.tot++; if (q.opts[i].ok) { STUDY.score++; STUDY.streak++; } else STUDY.streak = 0; renderStudy(); }
+    function setKind(k) { STUDY.kind = k; newQ(); }
+    function setScreen(v) { STUDY.screen = v; newQ(); }
+    const tabBtn = (t, l) => chipBtn(STUDY.tab === t, l, `studyTab('${t}')`);
+    function studyTab(t) { STUDY.tab = t; if (t === 'q' && !STUDY.q) { newQ(); return; } renderStudy(); }
+    function renderStudy() {
+      const body = $('studyBody'); if (!body) return;
+      let h = `<div class="flex flex-wrap gap-2 mb-3">${tabBtn('q', 'Practice questions')}${tabBtn('t', 'Teacher')}</div>`;
+      if (STUDY.tab === 'q') {
+        const q = STUDY.q;
+        h += `<div class="flex flex-wrap gap-2 items-center mb-2"><span class="text-[11px] text-slate-400">Type:</span>${[['mixed', 'Mixed'], ['product', 'Predict the product'], ['reagent', 'Find the reagents'], ['major', 'Major vs minor'], ['rs', 'R / S'], ['name', 'Name it']].map(([k, l]) => chipBtn(STUDY.kind === k, l, `setKind('${k}')`)).join('')}</div>`;
+        h += `<div class="flex flex-wrap gap-2 items-center mb-3"><span class="text-[11px] text-slate-400">Molecule:</span>${chipBtn(STUDY.screen, 'on screen (when possible)', 'setScreen(true)')}${chipBtn(!STUDY.screen, 'random', 'setScreen(false)')}<span class="text-[11px] text-slate-300 ml-2">Score ${STUDY.score} / ${STUDY.tot} \u00b7 streak ${STUDY.streak}</span></div>`;
+        if (!q) h += `<p class="text-xs text-slate-300">${chipBtn(false, 'Start: new question', 'newQ()')}</p>`;
+        else {
+          h += `<div class="bg-slate-900/60 border border-slate-800 rounded-lg p-3"><p class="text-sm text-slate-100 mb-2">${q.text}</p><div class="mb-3">${q.stem || ''}</div><div class="grid grid-cols-2 md:grid-cols-4 gap-2">${q.opts.map((o, i) => { const st = q.done ? (o.ok ? 'ring-2 ring-emerald-400' : (q.pick === i ? 'ring-2 ring-rose-400' : 'opacity-70')) : 'hover:ring-2 hover:ring-indigo-400'; return `<button type="button" ${q.done ? '' : `onclick="answerQ(${i})"`} class="text-left rounded-lg p-1 bg-slate-800 ${st}"><span class="text-[11px] text-slate-400">${'ABCD'[i]}</span>${o.html.includes('<div') ? o.html : `<div class="bg-slate-950 rounded p-2 text-slate-200">${o.html}</div>`}</button>`; }).join('')}</div>`;
+          if (q.done) h += `<div class="mt-3 border ${q.opts[q.pick].ok ? 'border-emerald-500/40 bg-emerald-950/20' : 'border-rose-500/40 bg-rose-950/20'} rounded-lg p-3"><p class="text-xs font-semibold ${q.opts[q.pick].ok ? 'text-emerald-300' : 'text-rose-300'} mb-1">${q.opts[q.pick].ok ? 'Correct!' : 'Not quite. The answer is ' + 'ABCD'[q.opts.findIndex(o => o.ok)] + '.'}</p>${q.why}</div><div class="mt-2">${chipBtn(false, 'Next question \u2192', 'newQ()')}</div>`;
+          h += '</div>';
+        }
+      } else h += teacherHtml();
+      body.innerHTML = h;
+    }
+    // ----- Teacher -----
+    const PT = t => `<p class="text-xs text-slate-300 mb-2">${t}</p>`, UL = a => `<ul class="list-disc list-inside text-xs text-slate-300 space-y-1 mb-2">${a.map(i => `<li>${i}</li>`).join('')}</ul>`, OLs = a => `<ol class="list-decimal list-inside text-xs text-slate-300 space-y-1 mb-2">${a.map(i => `<li>${i}</li>`).join('')}</ol>`;
+    const TBL = rows => `<div class="overflow-x-auto mb-2"><table class="text-xs text-slate-300 w-full">${rows.map((r, i) => `<tr class="border-t border-slate-800">${r.map(c => i ? `<td class="py-1 pr-3 align-top">${c}</td>` : `<th class="py-1 pr-3 text-left text-white">${c}</th>`).join('')}</tr>`).join('')}</table></div>`;
+    const exB = (mol, cap) => `<div class="bg-white rounded-lg p-1 w-40 shrink-0">${mini(mol)}<p class="text-[10px] text-slate-700 text-center px-1 pb-1">${cap || ''}</p></div>`, exRow = a => `<div class="flex flex-wrap gap-2 my-2 items-start">${a.join('')}</div>`;
+    function exRx(smi, prefix, note) {
+      const m = parseSMILES(smi); RXQ.m = m; const r = allCards(m).find(c => c.name.toLowerCase().startsWith(prefix.toLowerCase())); if (!r) return '';
+      const it = [exB(m, nameOr(m)), '<span class="self-center text-slate-400 text-lg">\u2192</span>', exB(r.product, (r.minor ? 'major: ' : '') + (r.isCation ? 'carbocation' : nameOr(r.product)))];
+      if (r.minor) it.push(exB(r.minor, 'minor: ' + nameOr(r.minor))); if (r.co) it.push(exB(r.co, (r.retro ? 'Grignard from: ' : 'co-product: ') + nameOr(r.co)));
+      return `<p class="text-[11px] text-indigo-300 font-mono">${r.reagents}</p>` + exRow(it) + (note ? `<p class="text-[11px] text-slate-400">${note}</p>` : '');
+    }
+    const exMols = a => exRow(a.map(([s, c]) => exB(parseSMILES(s), c)));
+    function exStereo(smi, want) { const m = parseSMILES(smi), c = stereoCenters(m)[0].c, P = relax(m.atoms.map(a => a.el), m.bonds, 2), sd = stereoDraw(m, P, null, { cfg: { [c]: want } }); return `<div class="bg-white rounded-lg p-1 w-56 my-2">${draw2D(m, P, false, sd).replace('<svg ', '<svg style="width:100%;max-height:200px" ')}</div>`; }
+    function exNewman(smi) {
+      const m = parseSMILES(smi), adj = neighbors(m), nb = newmanBonds(m), b = nb[Math.floor(nb.length / 2)], F = subsOf(m, adj, b.a, b.b), Bk = subsOf(m, adj, b.b, b.a), FA = [90, 210, 330];
+      const bx = (svg, cap) => `<div class="bg-white rounded-lg p-1 w-40">${svg}<p class="text-[10px] text-slate-700 text-center pb-1">${cap}</p></div>`;
+      return exRow([bx(newmanSVG(F, Bk, FA, [270, 30, 150]), 'staggered, anti (0)'), bx(newmanSVG(F, Bk, FA, [150, 270, 30]), 'staggered, gauche (+0.9)'), bx(newmanSVG(F, Bk, FA, [90, 210, 330]), 'eclipsed (+4.5 to 6)')]);
+    }
+    const TEACH = [
+      { id: 'sn', t: 'SN1 / SN2 / E1 / E2', blurb: 'Choose the pathway from substrate, reagent, solvent and heat', pages: [
+        { h: 'Four questions decide the pathway', b: () => PT('Substitution (SN) swaps the leaving group for a nucleophile; elimination (E) removes H and the leaving group to make a C=C. Ask: <b>1) substrate class</b> (methyl, 1\u00b0, 2\u00b0, 3\u00b0)? <b>2) reagent</b>: strong nucleophile, strong base, or both? <b>3) solvent</b>: polar aprotic (DMSO, DMF, acetone) or polar protic (H\u2082O, ROH)? <b>4) heat</b>? (heat favours elimination).') + TBL([['Substrate', 'Strong Nu / weak base (I\u207b, CN\u207b, N\u2083\u207b, RS\u207b)', 'Strong base (RO\u207b, HO\u207b)', 'Weak Nu / weak base (H\u2082O, ROH)'], ['Methyl, 1\u00b0', 'SN2', 'SN2 (E2 with a bulky base)', 'very slow'], ['2\u00b0', 'SN2', 'E2 (major)', 'SN1 + E1 (slow)'], ['3\u00b0', 'no SN2: E2', 'E2', 'SN1 + E1']]) },
+        { h: 'SN2: one step, backside attack', b: () => UL(['Rate = k[RX][Nu]; one concerted step; the Nu attacks 180\u00b0 from the leaving group \u2192 <b>inversion</b> of configuration.', 'Steric order: methyl > 1\u00b0 > 2\u00b0 >> 3\u00b0 (no reaction).', 'Best in polar aprotic solvents (the nucleophile is not caged by H-bonds).', 'Good leaving groups: I\u207b > Br\u207b > Cl\u207b; OH\u207b is bad until protonated.']) + exRx('CCCCBr', 'SN2 with cyanide') },
+        { h: 'E2: Zaitsev vs Hofmann', b: () => UL(['Rate = k[RX][base]; one step; the \u03b2-H must be <b>anti-periplanar</b> to the leaving group (in cyclohexanes: both axial).', '<b>Zaitsev</b>: the more substituted (more stable) alkene is major with small bases (NaOEt, NaOH).', '<b>Hofmann</b>: the less substituted alkene is major with a bulky base (KOtBu).', 'No rearrangement (no carbocation).']) + exRx('CCC(C)Br', 'E2 elimination') },
+        { h: 'SN1 and E1: through a carbocation', b: () => UL(['Rate = k[RX]; step 1 (slow) is ionisation to a carbocation; step 2 is capture (SN1) or loss of H\u207a (E1).', 'Needs a 3\u00b0 (or allylic / benzylic) substrate and a polar protic solvent; racemisation at the centre.', 'Carbocation rearrangements (hydride / methyl shifts) are possible.', 'Heat shifts SN1 \u2192 E1.']) + exRx('CC(C)(C)Br', 'SN1 / E1') },
+        { h: 'Decision guide', b: () => OLs(['Is the carbon bearing the leaving group methyl or 1\u00b0? \u2192 SN2 (unless a bulky strong base: E2).', 'Is it 3\u00b0? \u2192 never SN2. Strong base \u2192 E2; weak base / solvolysis \u2192 SN1 + E1.', 'Is it 2\u00b0? \u2192 look at the reagent: good Nu / weak base \u2192 SN2; strong base \u2192 E2; weak Nu in protic solvent \u2192 SN1 / E1 mixture.', 'Heat? \u2192 more elimination.', 'Chiral centre? SN2 inverts; SN1 racemises.']) }
+      ], quiz: [
+        { q: 'Which conditions favour SN2 at a primary alkyl bromide?', o: ['NaCN in DMSO', 'H\u2082O, heat', 'KOtBu, tBuOH, heat'], a: 0, w: 'A good nucleophile that is a weak base in a polar aprotic solvent; the other two promote solvolysis / elimination.' },
+        { q: 'tert-Butyl bromide is treated with NaOEt in ethanol. Major pathway?', o: ['SN2', 'E2', 'SN1'], a: 1, w: 'A 3\u00b0 halide cannot undergo SN2; a strong base gives E2.' },
+        { q: 'Which pathway racemises a stereocentre?', o: ['SN2', 'E2', 'SN1'], a: 2, w: 'SN1 goes through a planar carbocation that is attacked from both faces; SN2 inverts.' }] },
+      { id: 'alkene', t: 'Alkene reactions', blurb: 'Markovnikov, anti-Markovnikov, syn vs anti', pages: [
+        { h: 'Markovnikov additions (carbocation)', b: () => PT('In HX or H\u2083O\u207a addition, H adds to the carbon with more H atoms so the positive charge sits on the more substituted carbon (3\u00b0 > 2\u00b0 > 1\u00b0). The nucleophile then adds to that carbon. Check for a hydride or methyl shift.') + exRx('CC(C)=C', 'Hydrohalogenation') },
+        { h: 'Anti-Markovnikov routes', b: () => UL(['<b>BH\u2083 then H\u2082O\u2082 / NaOH</b>: OH on the less substituted carbon, syn addition, no rearrangement.', '<b>HBr with peroxides</b>: radical chain; Br\u2022 adds to the less substituted carbon (HBr only).']) + exRx('CC(C)=CC', 'Hydroboration') + exRx('C=CC', 'HBr + peroxides') },
+        { h: 'Syn or anti? A cheat-sheet', b: () => TBL([['Reagent', 'Product', 'Stereochemistry'], ['H\u2082, Pd/C', 'alkane', 'syn'], ['Br\u2082 / Cl\u2082', 'vicinal dihalide', 'anti (bromonium)'], ['X\u2082, H\u2082O', 'halohydrin (OH on the more substituted C)', 'anti'], ['mCPBA', 'epoxide', 'syn'], ['OsO\u2084 (or cold KMnO\u2084)', 'diol', 'syn'], ['epoxide, then H\u2083O\u207a', 'diol', 'anti'], ['BH\u2083, then H\u2082O\u2082 / NaOH', 'alcohol (anti-Markovnikov)', 'syn'], ['Hg(OAc)\u2082 / NaBH\u2084', 'alcohol (Markovnikov)', 'anti then scrambled'], ['O\u2083, then Me\u2082S', 'carbonyls (C=C cleaved)', '-']]) },
+        { h: 'Three ways to add water', b: () => PT('Same constitution for two of them (Markovnikov), but only one can rearrange:') + exRx('C=CC(C)C', 'Acid-catalysed hydration', 'carbocation: hydride shift gives the 3\u00b0 alcohol as major') + exRx('C=CC(C)C', 'Oxymercuration', 'mercurinium ion: no rearrangement') + exRx('C=CC(C)C', 'Hydroboration', 'anti-Markovnikov, syn, no rearrangement') }
+      ], quiz: [
+        { q: 'Which reagent gives the anti-Markovnikov alcohol from an alkene?', o: ['H\u2083O\u207a, H\u2082SO\u2084', '1) BH\u2083\u00b7THF  2) H\u2082O\u2082, NaOH', '1) Hg(OAc)\u2082, H\u2082O  2) NaBH\u2084'], a: 1, w: 'Hydroboration\u2013oxidation puts OH on the less substituted carbon.' },
+        { q: 'Br\u2082 adds to cyclohexene. The two Br atoms end up:', o: ['syn', 'anti', 'either, randomly'], a: 1, w: 'The bromonium ion is opened from the back side by Br\u207b.' },
+        { q: 'Which addition cannot undergo carbocation rearrangement?', o: ['HBr (no peroxides)', 'H\u2083O\u207a', 'Oxymercuration\u2013demercuration'], a: 2, w: 'The mercurinium ion is bridged; no free carbocation forms.' }] },
+      { id: 'alkyne', t: 'Alkynes', blurb: 'Acidity, reductions, hydration, cleavage', pages: [
+        { h: 'Terminal alkynes are acidic', b: () => PT('The sp carbon (50% s-character) holds a lone pair tightly: pKa(\u2261C\u2013H) \u2248 25, versus 44 (alkene) and 50 (alkane). NaNH\u2082 (conjugate acid NH\u2083, pKa 38) deprotonates completely; NaOH (15.7) does not. The acetylide is a good nucleophile (SN2 with 1\u00b0 halides).') + exRx('CC#C', 'Deprotonation') + exRx('CC#C', 'Acetylide alkylation') },
+        { h: 'Reductions: alkane, cis, or trans', b: () => TBL([['Reagent', 'Product'], ['H\u2082, Pd/C (excess)', 'alkane'], ['H\u2082, Lindlar catalyst', 'cis (Z) alkene (syn addition)'], ['Na, NH\u2083 (l)', 'trans (E) alkene (anti addition)']]) + exRx('CC#CC', 'Partial hydrogenation') + exRx('CC#CC', 'Dissolving-metal') },
+        { h: 'Hydration: ketone or aldehyde?', b: () => PT('<b>H\u2082O, H\u2082SO\u2084, HgSO\u2084</b> adds Markovnikov (OH on the more substituted carbon) to an enol, which tautomerises to a <b>ketone</b>. <b>Sia\u2082BH (or 9-BBN), then H\u2082O\u2082 / NaOH</b> adds anti-Markovnikov: a terminal alkyne gives an <b>aldehyde</b>.') + exRx('C#CCC', 'Hydration (enol') + exRx('C#CCC', 'Hydroboration') },
+        { h: 'Halogens and cleavage', b: () => UL(['X\u2082 (1 equiv): anti addition \u2192 (E)-dihaloalkene; 2 equiv \u2192 tetrahalide.', 'HX (2 equiv): geminal dihalide (Markovnikov twice).', 'O\u2083 or hot KMnO\u2084 cleaves C\u2261C into carboxylic acids (a terminal alkyne also gives CO\u2082).', 'Make an alkyne: two E2 steps (2 NaNH\u2082) on a vicinal or geminal dihalide.']) + exRx('CC#CC', 'Ozonolysis of an alkyne') }
+      ], quiz: [
+        { q: 'Which reagent converts 2-butyne into trans-2-butene?', o: ['H\u2082, Lindlar', 'Na, NH\u2083 (l)', 'H\u2082, Pd/C'], a: 1, w: 'Dissolving-metal reduction adds H anti: trans.' },
+        { q: 'Hydroboration\u2013oxidation of a terminal alkyne gives:', o: ['a methyl ketone', 'an aldehyde', 'a vinyl halide'], a: 1, w: 'Anti-Markovnikov addition puts OH on the terminal carbon; the enol tautomerises to the aldehyde.' },
+        { q: 'Which base removes the proton of a terminal alkyne completely?', o: ['NaOH', 'NaOEt', 'NaNH\u2082'], a: 2, w: 'Only a base whose conjugate acid has pKa well above 25 works: NH\u2083 (38).' }] },
+      { id: 'cation', t: 'Carbocations and shifts', blurb: 'Stability, hydride and methyl shifts', pages: [
+        { h: 'Stability', b: () => PT('Alkyl groups stabilise a carbocation by hyperconjugation and induction: <b>methyl < primary < secondary < tertiary</b>. Allylic and benzylic cations are extra stable by resonance, as are cations next to O or N lone pairs.') },
+        { h: '1,2-hydride shift', b: () => PT('If the carbon next to the cation has an H and moving it gives a more stable cation, the H moves WITH its bonding pair (a hydride, H:\u207b). Barrier: only a few kcal/mol, so it beats capture by the nucleophile.') + exRx('C=CC(C)C', 'Carbocation rearrangement') },
+        { h: '1,2-methyl shift', b: () => PT('If the neighbour is quaternary (no H) and a shift gives a more stable cation, a CH\u2083 group moves with its bonding pair.') + exRx('C=CC(C)(C)C', 'Carbocation rearrangement') },
+        { h: 'When to expect shifts', b: () => UL(['Yes: HX or H\u2083O\u207a to alkenes, alcohol + HBr / H\u2082SO\u2084, SN1 / E1.', 'No: SN2, E2, Br\u2082 (bromonium), oxymercuration, hydroboration, SOCl\u2082 / PBr\u2083 (no free cation).', 'Look for a carbocation next to a tertiary C\u2013H or a quaternary carbon.']) }
+      ], quiz: [
+        { q: '3,3-Dimethyl-1-butene + HBr gives mainly 2-bromo-2,3-dimethylbutane. What happened?', o: ['1,2-hydride shift', '1,2-methyl shift', 'radical addition'], a: 1, w: 'The secondary cation next to a quaternary carbon takes a CH\u2083 to become tertiary.' },
+        { q: 'Which reagent avoids carbocation rearrangement when making an alcohol from an alkene (Markovnikov)?', o: ['H\u2083O\u207a', 'Hg(OAc)\u2082, H\u2082O then NaBH\u2084', 'HBr'], a: 1, w: 'Oxymercuration forms a bridged mercurinium ion, not a free cation.' }] },
+      { id: 'radical', t: 'Radical reactions', blurb: 'Initiation, propagation, termination, selectivity', pages: [
+        { h: 'Three stages', b: () => OLs(['<b>Initiation</b>: light or heat splits a weak bond (Br\u2013Br 46, Cl\u2013Cl 58, O\u2013O 35\u201350 kcal/mol) into two radicals.', '<b>Propagation</b>: a radical reacts with a molecule to make a product and a new radical (chain). Two steps for halogenation: X\u2022 + R\u2013H \u2192 R\u2022 + HX; R\u2022 + X\u2082 \u2192 R\u2013X + X\u2022.', '<b>Termination</b>: two radicals combine and the chain stops.']) },
+        { h: 'Selectivity: Br\u2022 vs Cl\u2022', b: () => PT('Radical stability: allylic / benzylic > 3\u00b0 > 2\u00b0 > 1\u00b0 > methyl. Br\u2022 abstraction is endothermic (late transition state) so it is very selective (1\u00b0 : 2\u00b0 : 3\u00b0 \u2248 1 : 82 : 1640); Cl\u2022 abstraction is exothermic (early transition state): 1 : 3.8 : 5, so mixtures.') + exRx('CC(C)CC', 'Radical bromination') + exRx('CC(C)CC', 'Radical chlorination') },
+        { h: 'Allylic bromination and HBr / ROOR', b: () => UL(['<b>NBS, h\u03bd</b>: very low [Br\u2082], so substitution at the allylic C\u2013H beats addition to C=C.', '<b>HBr + peroxides</b>: radical chain; Br\u2022 adds to the less substituted alkene carbon to give the more stable carbon radical \u2192 anti-Markovnikov.']) + exRx('C=CC', 'HBr + peroxides') },
+        { h: 'Which molecules form radicals?', b: () => PT('Weak bonds break most easily: C\u2013H BDE (kcal/mol): allylic 88, benzylic 89, 3\u00b0 96.5, 2\u00b0 98.5, 1\u00b0 101, methyl 105; vinylic 111, aryl 113 (not radical-prone). Peroxides (O\u2013O) and halogens X\u2082 are initiators. See the <b>Radicals</b> tab for every radical a molecule can form.') }
+      ], quiz: [
+        { q: 'Why is bromination more selective than chlorination?', o: ['Br\u2022 abstraction is endothermic: late, product-like transition state', 'Br\u2022 is more reactive', 'Br\u2082 is a stronger oxidant'], a: 0, w: 'Hammond postulate: the late transition state resembles the radical, so radical stability matters a lot.' },
+        { q: 'Which is NOT a termination step?', o: ['Br\u2022 + Br\u2022 \u2192 Br\u2082', 'R\u2022 + Br\u2082 \u2192 R\u2013Br + Br\u2022', 'R\u2022 + R\u2022 \u2192 R\u2013R'], a: 1, w: 'That step makes a new radical (propagation).' }] },
+      { id: 'stereo', t: 'Stereochemistry: R/S and E/Z', blurb: 'CIP rules, chirality, relationships', pages: [
+        { h: 'Assigning R / S', b: () => OLs(['Rank the four groups on the stereocentre by atomic number at the first point of difference (I > Br > Cl > S > F > O > N > C > H).', 'Ties: move outward to the next atoms (compare sets of three: {O,C,H} > {C,C,H} > {C,H,H} > {H,H,H}). A double bond counts as two single bonds (duplicate atoms).', 'Orient the molecule so the <b>lowest priority points away</b> from you.', 'Trace 1 \u2192 2 \u2192 3: <b>clockwise = R</b>, anticlockwise = S. If the lowest priority points toward you, reverse the answer.']) + exStereo('CCC(C)O', 'R') + PT('(R)-2-butanol: OH > CH\u2082CH\u2083 > CH\u3083 > H.'.replace('\u3083', '\u2083')) },
+        { h: 'Relationships between stereoisomers', b: () => UL(['<b>Enantiomers</b>: non-superimposable mirror images; every stereocentre inverted; identical properties except rotation of light.', '<b>Diastereomers</b>: stereoisomers that are not mirror images (different physical properties).', '<b>Meso</b>: has stereocentres but an internal mirror plane \u2192 achiral (for example (2R,3S)-2,3-dibromobutane).', 'n stereocentres \u2192 up to 2\u207f stereoisomers (fewer if meso).']) },
+        { h: 'E / Z and cis / trans', b: () => PT('For a C=C, rank the two groups on each carbon with the CIP rules. Higher priorities on the <b>same</b> side \u2192 <b>Z</b>; opposite sides \u2192 <b>E</b>. For a 1,2-disubstituted alkene with one group on each carbon, cis = Z and trans = E. On rings, use cis / trans: two groups on the same or opposite faces (use the wedge / hash tool in the 2D drawing).') }
+      ], quiz: [
+        { q: 'Priorities for CHFClBr (highest to lowest)?', o: ['Br > Cl > F > H', 'Cl > Br > F > H', 'F > Cl > Br > H'], a: 0, w: 'By atomic number: Br (35) > Cl (17) > F (9) > H (1).' },
+        { q: 'A stereocentre with lowest priority on a wedge (toward you); 1\u21922\u21923 looks clockwise. Configuration?', o: ['R', 'S'], a: 1, w: 'Clockwise would be R with the lowest priority at the back; it is toward you, so reverse: S.' }] },
+      { id: 'acid', t: 'Acids, bases and pKa', blurb: 'ARIO and predicting equilibria', pages: [
+        { h: 'What makes an acid strong? (ARIO)', b: () => UL(['<b>A</b>tom: across a row more electronegative is stronger (CH\u2084 < NH\u2083 < H\u2082O < HF); down a column larger is stronger (HF < HCl < HBr < HI).', '<b>R</b>esonance: delocalised conjugate base \u2192 stronger acid (RCOOH 4.8 vs ROH 16).', '<b>I</b>nduction: nearby electron-withdrawing groups stabilise the anion (CF\u2083COOH 0.5 vs CH\u2083COOH 4.8).', '<b>O</b>rbital: more s-character \u2192 stronger acid (alkyne 25 < alkene 44 < alkane 50).']) },
+        { h: 'pKa table to remember', b: () => TBL([['Compound', 'pKa'], ['H\u2083O\u207a', '\u22121.7'], ['carboxylic acid', '4\u20135 (acetic 4.76)'], ['phenol', '10'], ['water / alcohol', '15.7 / 16\u201318'], ['ketone / aldehyde \u03b1-H', '19\u201320 / 17'], ['ester \u03b1-H', '25'], ['terminal alkyne', '25'], ['NH\u2083 / amine N\u2013H', '38 / 35'], ['alkene C\u2013H', '44'], ['alkane C\u2013H', '50'], ['alkylammonium (RNH\u2083\u207a)', '10\u201311'], ['anilinium (ArNH\u2083\u207a)', '4.6']]) },
+        { h: 'Predicting the equilibrium', b: () => PT('The equilibrium favours the side with the <b>weaker acid</b> (higher pKa). A base deprotonates an acid completely if the pKa of the base\u2019s conjugate acid is more than about 2 units higher than the pKa of the acid. Examples: NaNH\u2082 (38) deprotonates an alkyne (25); NaOH (15.7) does not; a Grignard reagent (50) deprotonates almost anything with O\u2013H, N\u2013H or \u2261C\u2013H.') }
+      ], quiz: [
+        { q: 'Which is the stronger acid?', o: ['ethanol', 'acetic acid', 'ethyne'], a: 1, w: 'Resonance-stabilised carboxylate: pKa 4.76 vs 16 vs 25.' },
+        { q: 'Which base fully deprotonates 1-butyne (pKa 25)?', o: ['NaOH', 'NaOCH\u2083', 'NaNH\u2082'], a: 2, w: 'Only NH\u2082\u207b (conjugate acid pKa 38) is far enough above 25.' }] },
+      { id: 'conf', t: 'Conformations: Newman and chairs', blurb: 'Staggered/eclipsed, anti/gauche, axial/equatorial', pages: [
+        { h: 'Newman projections', b: () => PT('Look down one C\u2013C bond: the front carbon\u2019s bonds meet at the centre, the back carbon\u2019s start at the circle. <b>Staggered</b> (60\u00b0 apart) is lower in energy than <b>eclipsed</b> (0\u00b0). In butane about the central bond:') + exNewman('CCCC') + PT('Anti is the minimum; gauche costs about 0.9 kcal/mol (steric); eclipsed forms cost about 3.6 (CH\u2083/H) to 4.5\u20136 (CH\u2083/CH\u2083) kcal/mol. Ethane: eclipsed is +2.9 kcal/mol (torsional strain).') },
+        { h: 'Cyclohexane chairs', b: () => PT('The chair has no angle or torsional strain. Each carbon has one <b>axial</b> (vertical, alternating) and one <b>equatorial</b> bond. A ring flip swaps them. Axial groups suffer 1,3-diaxial interactions, so bulky groups prefer equatorial (A-values: CH\u2083 1.7, Et 1.8, iPr 2.2, tBu > 4 kcal/mol).') + exRow([`<div class="bg-white rounded-lg p-1 w-44">${ringSVG('chair', 'CH\u2083')}<p class="text-[10px] text-slate-700 text-center">equatorial (favoured)</p></div>`, `<div class="bg-white rounded-lg p-1 w-44">${ringSVG('flip', 'CH\u2083')}<p class="text-[10px] text-slate-700 text-center">axial</p></div>`]) },
+        { h: 'Disubstituted rings', b: () => TBL([['Pattern', 'cis', 'trans'], ['1,2', 'axial / equatorial', 'diequatorial or diaxial'], ['1,3', 'diequatorial or diaxial', 'axial / equatorial'], ['1,4', 'axial / equatorial', 'diequatorial or diaxial']]) + PT('Draw the more stable chair with the largest groups equatorial. See the <b>Conformations</b> section for the full chair pictures with a cis / trans switch.') }
+      ], quiz: [
+        { q: 'Which butane conformation about C2\u2013C3 is the most stable?', o: ['gauche', 'anti', 'fully eclipsed'], a: 1, w: 'Anti keeps the two CH\u2083 groups 180\u00b0 apart.' },
+        { q: 'In trans-1,4-dimethylcyclohexane the more stable chair has the methyls:', o: ['both axial', 'both equatorial', 'one axial, one equatorial'], a: 1, w: 'Diequatorial avoids all 1,3-diaxial interactions.' }] },
+      { id: 'grignard', t: 'Grignard reactions', blurb: 'Make it, use it, plan syntheses', pages: [
+        { h: 'The reagent', b: () => PT('R\u2013X + Mg (dry ether or THF) \u2192 R\u2013MgX. The C\u2013Mg bond is very polar, so R behaves as a carbanion: a strong <b>nucleophile</b> and a very strong <b>base</b> (conjugate acid pKa \u2248 50). Rules: no water, alcohols, acids, amines or terminal alkynes in the flask (they protonate it); no electrophilic groups elsewhere in the molecule.') },
+        { h: 'What it makes', b: () => TBL([['Electrophile', 'Product (after H\u2083O\u207a)'], ['formaldehyde', '1\u00b0 alcohol (RCH\u2082OH)'], ['aldehyde', '2\u00b0 alcohol'], ['ketone', '3\u00b0 alcohol'], ['ester or acyl chloride (2 equiv R)', '3\u00b0 alcohol, two identical R'], ['CO\u2082', 'carboxylic acid (one carbon longer)'], ['epoxide', 'alcohol, attack at the less hindered carbon'], ['nitrile', 'ketone (after hydrolysis)']]) + exRx('CC(=O)C', 'Grignard addition') + exRx('CC(=O)OCC', 'Grignard with an ester') },
+        { h: 'Acid\u2013base side reactions', b: () => PT('Anything with an acidic H destroys the reagent: R\u2013MgX + H\u2013A \u2192 R\u2013H + A\u207b. That is why a substrate with an OH needs a protecting group before a Grignard step.') + exRx('CCO', 'Grignard as a base') },
+        { h: 'Planning: retrosynthesis', b: () => PT('Target is an alcohol? Break one C\u2013C bond to the C\u2013OH carbon: one piece becomes R\u2013MgBr (from R\u2013Br), the rest becomes the carbonyl compound. A 3\u00b0 alcohol has 3 disconnections, a 2\u00b0 alcohol 2, a 1\u00b0 alcohol 1 (with formaldehyde).') + exRx('CC(O)CC', 'Grignard retrosynthesis') + PT('Try the <b>Grignard</b> tab with any alcohol to see every route.') }
+      ], quiz: [
+        { q: 'CH\u2083MgBr + acetone, then H\u2083O\u207a, gives:', o: ['2-propanol', '2-methyl-2-propanol', 'butan-2-one'], a: 1, w: 'A ketone gives a 3\u00b0 alcohol: (CH\u2083)\u2083COH.' },
+        { q: 'Why can a Grignard not be made from 4-bromobutan-1-ol?', o: ['the C\u2013Br bond is too strong', 'the OH proton destroys the Grignard', 'Mg does not insert into primary bromides'], a: 1, w: 'The acidic O\u2013H protonates the carbanion (pKa 16 vs 50).' },
+        { q: 'An ester reacts with excess CH\u2083MgBr. After work-up you get:', o: ['a ketone', 'a 3\u00b0 alcohol with two CH\u2083 groups added', 'an aldehyde'], a: 1, w: 'The intermediate ketone is more reactive than the ester, so a second equivalent adds.' }] },
+      { id: 'acyl', t: 'Carboxylic acid derivatives', blurb: 'Reactivity order and acyl substitution', pages: [
+        { h: 'Reactivity order', b: () => PT('<b>Acyl chloride > anhydride > thioester > ester \u2248 carboxylic acid > amide > carboxylate</b>. Reactivity follows the leaving group (Cl\u207b best) and how much the lone pair on the substituent donates into the C=O (amides most, so least reactive). A more reactive derivative can be converted directly to a less reactive one; the reverse needs activation.') },
+        { h: 'Nucleophilic acyl substitution', b: () => OLs(['The nucleophile adds to the C=O carbon \u2192 tetrahedral intermediate.', 'The C=O re-forms and the best leaving group leaves.', 'Proton transfers finish the job.']) + exRx('CC(=O)Cl', 'Acyl chloride + alcohol') },
+        { h: 'Hydrolysis and reduction of esters', b: () => exRx('CC(=O)OCC', 'Ester hydrolysis') + exRx('CC(=O)OCC', 'Ester reduction') + PT('Saponification (NaOH) is irreversible because the carboxylate cannot be attacked; acid-catalysed hydrolysis and Fischer esterification are reversible equilibria.') }
+      ], quiz: [
+        { q: 'Which is the most reactive toward nucleophiles?', o: ['ester', 'acyl chloride', 'amide'], a: 1, w: 'Chloride is the best leaving group and does not donate into the C=O.' },
+        { q: 'Why is base hydrolysis of an ester irreversible?', o: ['the alcohol evaporates', 'the carboxylic acid is deprotonated to an unreactive carboxylate', 'OH\u207b is a poor nucleophile'], a: 1, w: 'The acid\u2013base step after the elimination removes the product from the equilibrium.' }] },
+      { id: 'eas', t: 'Electrophilic aromatic substitution', blurb: 'Mechanism and directing groups', pages: [
+        { h: 'Three steps', b: () => OLs(['Make a strong electrophile (NO\u2082\u207a from HNO\u2083 / H\u2082SO\u2084; Br\u207a\u2192FeBr\u2083 from Br\u2082 / FeBr\u2083; R\u207a or RC\u2261O\u207a with AlCl\u2083).', 'The ring \u03c0 system attacks (slow) \u2192 arenium ion (aromaticity lost).', 'A base removes H\u207a \u2192 aromaticity restored.']) + exRx('c1ccccc1', 'Nitration') },
+        { h: 'Directing effects', b: () => TBL([['Group', 'Effect', 'Directs'], ['\u2013OH, \u2013OR, \u2013NH\u2082, \u2013NR\u2082', 'strongly activating', 'ortho / para'], ['alkyl, \u2013Ar', 'activating', 'ortho / para'], ['\u2013F, \u2013Cl, \u2013Br, \u2013I', 'deactivating', 'ortho / para'], ['\u2013NO\u2082, \u2013CN, \u2013C=O, \u2013SO\u2083H, \u2013CF\u2083', 'deactivating', 'meta']]) + exRx('Cc1ccccc1', 'Nitration') },
+        { h: 'Friedel\u2013Crafts', b: () => UL(['<b>Alkylation</b> (RCl, AlCl\u2083): polyalkylation, carbocation rearrangements; fails on deactivated rings.', '<b>Acylation</b> (RCOCl, AlCl\u2083): one acyl group only, no rearrangement; reduce C=O to CH\u2082 afterwards (Clemmensen / Wolff\u2013Kishner).']) + exRx('c1ccccc1', 'Friedel\u2013Crafts acylation') }
+      ], quiz: [
+        { q: 'Nitration of toluene gives mainly:', o: ['meta-nitrotoluene', 'ortho + para-nitrotoluene', 'benzylic nitration'], a: 1, w: 'Methyl is an activating ortho / para director.' },
+        { q: 'Which ring will NOT undergo Friedel\u2013Crafts reactions?', o: ['toluene', 'nitrobenzene', 'anisole'], a: 1, w: 'A strongly deactivated ring is too electron-poor.' }] },
+      { id: 'spec', t: 'IR and NMR basics', blurb: 'Peaks, shifts, splitting, unsaturation', pages: [
+        { h: 'IR: functional groups', b: () => TBL([['Bond', 'cm\u207b\u00b9', 'Shape'], ['O\u2013H (alcohol)', '3200\u20133600', 'broad'], ['O\u2013H (acid)', '2500\u20133300', 'very broad'], ['N\u2013H', '3300\u20133500', 'medium (1\u00b0 amine: two peaks)'], ['\u2261C\u2013H', '~3300', 'sharp'], ['C\u2013H sp\u00b3 / sp\u00b2', '2850\u20133000 / 3000\u20133100', ''], ['C\u2261N / C\u2261C', '2210\u20132260 / 2100\u20132260', 'weak\u2013medium'], ['C=O', '1670\u20131780 (ketone 1715, aldehyde 1725, ester 1735, acid 1710, amide 1650)', 'strong'], ['C=C', '1620\u20131680', 'medium']]) },
+        { h: '\u00b9H NMR: shifts and splitting', b: () => TBL([['Environment', '\u03b4 (ppm)'], ['alkyl C\u2013H', '0.8\u20131.7'], ['allylic / next to C=O', '1.6\u20132.7'], ['C\u2013H on carbon bearing O or halogen', '3.3\u20134.5'], ['vinyl', '4.5\u20136.5'], ['aromatic', '6.5\u20138.5'], ['aldehyde', '9\u201310'], ['carboxylic acid', '10\u201313'], ['O\u2013H / N\u2013H', '1\u20135 (variable)']]) + PT('<b>Splitting</b>: n neighbouring H\u2019s on adjacent carbons \u2192 n + 1 lines (singlet, doublet, triplet, quartet\u2026). <b>Integration</b> = number of H in each signal. Equivalent H\u2019s do not split each other. Number of signals = number of different H environments.') },
+        { h: 'Degrees of unsaturation', b: () => PT('DBE = (2C + 2 + N \u2212 H \u2212 X) / 2 counts rings plus \u03c0 bonds (a C=C or C=O counts 1, a C\u2261C 2, a benzene ring 4). Example: C\u2086H\u2081\u2080 has DBE = (14 \u2212 10)/2 = 2: two rings, two C=C, one ring + one C=C, or one C\u2261C. Use the formula search (for example C6H10) to see the matching structures.') }
+      ], quiz: [
+        { q: 'A strong peak at 1715 cm\u207b\u00b9 and none at 3300 suggests:', o: ['an alcohol', 'a ketone', 'a terminal alkyne'], a: 1, w: 'C=O at ~1715 (ketone); an alcohol would show a broad O\u2013H.' },
+        { q: 'A CH\u2082 next to a CH\u2083 appears as:', o: ['triplet at CH\u2082', 'quartet at CH\u2082', 'singlet'], a: 1, w: 'Three neighbouring H\u2019s give n + 1 = 4 lines for the CH\u2082.' }] },
+      { id: 'name', t: 'IUPAC nomenclature', blurb: 'Parent chain, numbering, alphabetical order', pages: [
+        { h: 'The five steps', b: () => OLs(['Find the parent: the longest chain (or ring) that contains the <b>principal group</b>, then the most multiple bonds.', 'Number to give the lowest locants to the principal group, then the multiple bonds, then the substituents.', 'Name substituents (methyl, ethyl, chloro\u2026); use di-, tri- for repeats.', 'Order substituents <b>alphabetically</b> (ignore di-, tri-; tert-, sec- are ignored too).', 'Write: locants\u2013substituents + parent + suffix. Principal-group priority: acid > ester > amide > nitrile > aldehyde > ketone > alcohol > amine > alkene > alkyne.']) },
+        { h: 'Examples', b: () => exMols([['CC(Cl)C(C)C', ''], ['CC(O)C=C', ''], ['CC1CCCC(C)C1', ''], ['OC(=O)CC(Br)C', ''], ['CC#CC(C)C', '']].map(([s]) => [s, nameOr(parseSMILES(s))])) + PT('Check each name against the structure. Type any name in the search box to see its structure, or draw a structure and read its name.') },
+        { h: 'Common traps', b: () => UL(['Pick the chain that contains the double bond even if a longer chain exists (textbook rule).', 'Number from the end nearest the principal group, not the nearest substituent.', 'Alphabetise <i>ethyl</i> before <i>methyl</i> regardless of the locants.', 'Cyclohexane with one substituent needs no locant; with two or more it does (1,2-, 1,3-, 1,4-).']) }
+      ], quiz: [
+        { q: 'Name CH\u2083CH(OH)CH=CH\u2082.', o: ['but-3-en-2-ol', 'but-1-en-3-ol', '1-methylprop-2-en-1-ol'], a: 0, w: 'The OH (principal group) gets the lowest locant: C2; the alkene is 3-en.' },
+        { q: 'Which order is correct in a name?', o: ['2-methyl-3-ethyl\u2026', '3-ethyl-2-methyl\u2026', '2,3-ethylmethyl\u2026'], a: 1, w: 'Ethyl comes before methyl alphabetically.' }] }
+    ];
+    function teacherHtml() {
+      if (STUDY.topic === null) return '<p class="text-xs text-slate-300 mb-3">Pick a topic. Each lesson has short pages with live examples drawn by this tool, then a quick check.</p><div class="grid grid-cols-1 sm:grid-cols-2 gap-2">' + TEACH.map(t => `<button type="button" onclick="openTopic('${t.id}')" class="text-left bg-slate-900/60 border border-slate-800 hover:border-indigo-500/60 rounded-lg p-3"><span class="block text-sm font-semibold text-white">${t.t}</span><span class="block text-[11px] text-slate-400">${t.blurb} \u00b7 ${t.pages.length} pages + quiz</span></button>`).join('') + '</div>';
+      const T = TEACH.find(t => t.id === STUDY.topic), n = T.pages.length, p = STUDY.page;
+      let h = `<div class="flex flex-wrap items-center gap-2 mb-2">${chipBtn(false, '\u2190 All topics', 'closeTopic()')}<span class="text-sm font-semibold text-white">${T.t}</span><span class="text-[11px] text-slate-400">${p < n ? 'Page ' + (p + 1) + ' of ' + n : 'Quick check'}</span></div><div class="bg-slate-900/60 border border-slate-800 rounded-lg p-3">`;
+      if (p < n) h += `<h4 class="text-sm font-semibold text-indigo-300 mb-2">${T.pages[p].h}</h4>${T.pages[p].b()}`;
+      else h += '<h4 class="text-sm font-semibold text-indigo-300 mb-2">Quick check</h4>' + T.quiz.map((q, i) => { const a = STUDY.tq[T.id + i]; return `<div class="mb-3"><p class="text-xs text-white mb-1">${i + 1}. ${q.q}</p><div class="flex flex-wrap gap-2">${q.o.map((o, k) => `<button type="button" ${a === undefined ? `onclick="teachAnswer('${T.id}',${i},${k})"` : ''} class="px-3 py-1 text-xs rounded-md border ${a === undefined ? 'border-slate-700 bg-slate-800 text-slate-200 hover:border-indigo-400' : (k === q.a ? 'border-emerald-400 bg-emerald-950/40 text-emerald-200' : (a === k ? 'border-rose-400 bg-rose-950/40 text-rose-200' : 'border-slate-800 text-slate-500'))}">${o}</button>`).join('')}</div>${a !== undefined ? `<p class="text-[11px] ${a === q.a ? 'text-emerald-300' : 'text-rose-300'} mt-1">${a === q.a ? 'Correct. ' : 'Not quite. '}${q.w}</p>` : ''}</div>`; }).join('');
+      h += `</div><div class="flex gap-2 mt-3">${p > 0 ? chipBtn(false, '\u2190 Back', 'teachPage(-1)') : ''}${p < n ? chipBtn(false, p === n - 1 ? 'Quick check \u2192' : 'Next \u2192', 'teachPage(1)') : chipBtn(false, 'Choose another topic', 'closeTopic()')}</div>`;
+      return h;
+    }
+    function openTopic(id) { STUDY.topic = id; STUDY.page = 0; renderStudy(); }
+    function closeTopic() { STUDY.topic = null; renderStudy(); }
+    function teachPage(d) { STUDY.page += d; renderStudy(); }
+    function teachAnswer(id, i, k) { STUDY.tq[id + i] = k; renderStudy(); }
+
+    function studyOpen() { if (STUDY.tab === 'q' && !STUDY.q) newQ(); else renderStudy(); }
     let currentList = [], searchId = 0, geo3 = null;
     let curIdx = 0, verTok = 0, lastQuery = '', LABEL_C = false;
     function toggleLabels(v) { LABEL_C = v; showCompound(curIdx); } const EDIT = { tool: null, stack: [] };
@@ -1702,7 +2247,7 @@ Rules:
       const adj = m ? neighbors(m) : null, cfg = c.cfg || {};
       bar.innerHTML = '<p class="text-[11px] text-slate-400 mb-1">Edit the structure: pick a group, then click an atom (a vertex or label) in the drawing.</p><div class="flex flex-wrap gap-1.5 items-center mb-1"><span class="text-[11px] text-slate-300 font-semibold">In / out of the page:</span>' + chipBtn(EDIT.tool === 'wedge', '\u25e2 Wedge / hash bonds', "setTool('wedge')") + (c.wmap ? chipBtn(false, 'Clear wedges', 'clearWedges()') : '') + '<span class="text-[11px] text-slate-500">' + (EDIT.tool === 'wedge' ? 'Click a bond: 1st click = wedge (towards you), 2nd = hash (away from you), 3rd = plain. The narrow end sits on the stereocentre.' : 'solid wedge = toward you, hashed = away from you') + '</span></div><div class="flex flex-wrap gap-1.5 items-center">' + Object.keys(TOOLS).map(t => chipBtn(EDIT.tool === t, t, `setTool('${t}')`)).join('') + (EDIT.stack.length ? chipBtn(false, '\u21b6 Undo', 'undoEdit()') : '') + '<span id="editMsg" class="text-[11px] text-amber-300 ml-1"></span></div>'
         + '<label class="block mt-1 text-[11px] text-slate-300"><input type="checkbox" onchange="toggleLabels(this.checked)"' + (LABEL_C ? ' checked' : '') + '> Label every carbon (CH\u2083, CH\u2082 \u2026)</label>'
-        + (si ? `<div class="mt-1 flex flex-wrap gap-1.5 items-center"><span class="text-[11px] text-slate-400">${si.kind === 'ring' ? 'Two groups on the same or opposite face of the ring:' : 'Two groups on the same or opposite side of the C=C:'}</span>${chipBtn(!c.stereo, 'not shown', "setStereo('')")}${chipBtn(c.stereo === 'cis', si.kind === 'ring' ? 'cis' : 'cis (Z)', "setStereo('cis')")}${chipBtn(c.stereo === 'trans', si.kind === 'ring' ? 'trans' : 'trans (E)', "setStereo('trans')")}</div>` : '')
+        + (si ? `<div class="mt-1 flex flex-wrap gap-1.5 items-center"><span class="text-[11px] text-slate-400">${si.kind === 'ring' ? 'Two groups on the same or opposite face of the ring:' : 'Two groups on the same or opposite side of the C=C:'}</span>${chipBtn(!c.stereo, 'not shown', "setStereo('')")}${chipBtn(c.stereo === 'cis', si.kind === 'ring' ? (si.subs.length > 2 ? 'all on the same face' : 'cis') : 'Z (higher-priority groups on the same side)', "setStereo('cis')")}${(si.kind === 'ring' && si.subs.length > 2) ? '' : chipBtn(c.stereo === 'trans', si.kind === 'ring' ? 'trans' : 'E (higher-priority groups on opposite sides)', "setStereo('trans')")}</div>` : '')
         + cs.map((x, k) => `<div class="mt-1 flex flex-wrap gap-1.5 items-center"><span class="text-[11px] text-slate-400">Stereocentre ${k + 1} (CIP priorities ${x.rank.map(id => id === -1 ? 'H' : branchInfo(m, adj, id, x.c, null).label).join(' > ')}):</span>${chipBtn(!cfg[x.c], 'not set', `setCfg(${x.c},'')`)}${chipBtn(cfg[x.c] === 'R', 'R', `setCfg(${x.c},'R')`)}${chipBtn(cfg[x.c] === 'S', 'S', `setCfg(${x.c},'S')`)}</div>`).join('');
     }
     function setCfg(atom, v) {
@@ -1711,6 +2256,7 @@ Rules:
       const mt = /^(cis|trans)-(.*)$/i.exec(c.name); if (mt) currentList[curIdx].name = mt[2];
       showCompound(curIdx);
     }
+    function stPre(c, m) { if (!c.stereo) return ''; const si = stereoInfo(m); return si && si.kind === 'alkene' ? (c.stereo === 'cis' ? '(Z)-' : '(E)-') : c.stereo + '-'; }
     function setStereo(v) {
       const c = currentList[curIdx], mt = /^(cis|trans)-(.*)$/i.exec(c.name), nc = { ...c, stereo: v || undefined, cfg: undefined, wmap: undefined };
       if (mt) nc.name = (v ? v + '-' : '') + mt[2];
@@ -1835,7 +2381,11 @@ Rules:
       let smilesOk = false; try { parseSMILES(q); smilesOk = !/\s/.test(q); } catch (e) { /* not SMILES */ }
       if (!smilesOk) {   // an IUPAC name
         let nerr = '';
-        try { const p = parseName(q), g = iupacName(p.mol); return [{ name: q.trim(), iupac: (p.stereo ? p.stereo + '-' : '') + (g || q.trim()), smiles: writeSMILES(p.mol), cond: null, stereo: p.stereo || undefined, fromName: true }]; } catch (e) { nerr = e.message; }
+        try {
+          const p = parseName(q), g = iupacName(p.mol), smi = writeSMILES(p.mol), ord = LAST_ORDER.slice(); let cfg;
+          if (p.rs.length) { const idxs = stereoCenters(p.mol).map(x => x.c); cfg = {}; p.rs.forEach(r => { const old = r.loc ? r.loc - 1 : (idxs.length === 1 ? idxs[0] : -1); if (idxs.includes(old)) cfg[ord.indexOf(old)] = r.d; }); if (!Object.keys(cfg).length) cfg = undefined; }
+          return [{ name: q.trim(), iupac: ((p.rs.length || p.ez.length) ? '(' + [...p.ez, ...p.rs].map(r => (r.loc || '') + r.d).join(',') + ')-' : (p.stereo ? p.stereo + '-' : '')) + (g || q.trim()), smiles: smi, cond: null, stereo: p.stereo || undefined, cfg, fromName: true }];
+        } catch (e) { nerr = e.message; }
         const r = await tryPubChem(); if (r) return r;
         throw new Error('Could not build a structure from "' + q + '" (' + nerr + '). Check the spelling or type a SMILES string. Names with S, P, fused or hetero rings are only found on PubChem when the page is hosted online.');
       }
@@ -1894,14 +2444,14 @@ Rules:
       const qn = (lastQuery || '').trim().toLowerCase(), lib = LIB.find(e => e.name === c.name && e.smiles === c.smiles);
       let title = (c.name === 'Custom structure' && gen) ? cap(gen) : c.name;
       if (lib && qn && qn !== c.name.toLowerCase() && lib.alias.includes(qn)) title = cap(lastQuery.trim()) + ' (' + c.name + ')';
-      $('molName').textContent = title; $('molIupac').textContent = 'IUPAC: ' + (gen ? (c.stereo ? c.stereo + '-' : '') + gen : (c.iupac === 'N/A' && c.iupac0 ? c.iupac0 : c.iupac));
+      $('molName').textContent = title; $('molIupac').textContent = 'IUPAC: ' + (gen ? stPre(c, m) + gen : (c.iupac === 'N/A' && c.iupac0 ? c.iupac0 : c.iupac));
       $('molFormula').textContent = formula; verifySource(c, formula); $('molMw').textContent = 'MW: ' + molWeight(m).toFixed(2) + ' g/mol';
       $('smilesString').textContent = c.smiles; $('condensedFormula').textContent = c.cond || '— (see 2D structure)';
       const si = stereoInfo(m), P2s = flip2D(d.P2, m, si, c.stereo);
       const sd = stereoDraw(m, P2s, si, c); sd.bondHit = EDIT.tool === 'wedge';
       $('svg2d').innerHTML = draw2D(m, P2s, true, sd);
       const spec = sd.tags.filter(t => t.d), uns = sd.tags.filter(t => !t.d);
-      $('cipLine').textContent = sd.tags.length ? 'Stereocentres: ' + [...spec.map(t => t.n + ' (' + t.d + ')'), ...(uns.length ? [uns.map(t => t.n).join(', ') + ' not set'] : [])].join(', ') : '';
+      $('cipLine').textContent = sd.tags.length ? 'Stereocentres: ' + [...spec.map(t => t.n + ' (' + t.d + ')'), ...(uns.length ? ['* = ' + uns.length + ' stereocentre' + (uns.length > 1 ? 's' : '') + ' with R/S not set (choose R or S below)'] : [])].join(', ') : '';
       const cfg3 = { ...(c.cfg || {}) }; sd.tags.forEach(t => { if (t.d && !cfg3[t.c]) cfg3[t.c] = t.d; });
       geo3 = fix3DCenters(fix3D(d.geo, m, si, c.stereo), m, cfg3); vs.auto = true; renderReactions(m); renderConf(m, c.stereo);
 
@@ -1952,9 +2502,9 @@ Rules:
       });
       const SYM = { O: '#dc2626', N: '#2563eb', S: '#ca8a04', Cl: '#16a34a', Br: '#92400e', F: '#16a34a', I: '#6d28d9', P: '#ea580c' };
       m.atoms.forEach((a, i) => {
-        if (a.el === 'C' && m.atoms.length > 1 && !a.charge && !(hit && LABEL_C)) return;
+        if (a.el === 'C' && m.atoms.length > 1 && !a.charge && !a.rad && !(hit && LABEL_C)) return;
         const [x, y] = pt(i);
-        const lab = a.el + (a.h ? 'H' + (a.h > 1 ? a.h : '') : '') + (a.charge ? (a.charge > 0 ? '+' : '−') : '');
+        const lab = a.el + (a.h ? 'H' + (a.h > 1 ? a.h : '') : '') + (a.charge ? (a.charge > 0 ? '+' : '−') : '') + (a.rad ? '\u2022' : '');
         out += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${lab.length > 2 ? 14 : 10}" fill="#fff"/><text x="${x.toFixed(1)}" y="${(y + 5).toFixed(1)}" text-anchor="middle" font-family="sans-serif" font-size="15" font-weight="600" fill="${SYM[a.el] || '#1e293b'}">${lab}</text>`;
       });
       if (sd) out += stereoExtras(sd, pt, s);
